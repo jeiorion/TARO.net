@@ -1,0 +1,19 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Atajo de Termux:Widget: apaga el servidor ad hoc de PPSSPP
+echo "Apagando el servidor de PPSSPP..."
+
+if pgrep -f "^./aemu_postoffice" > /dev/null; then
+    pkill -INT -f "^./aemu_postoffice"
+    for i in $(seq 1 5); do
+        pgrep -f "^./aemu_postoffice" > /dev/null || break
+        sleep 1
+    done
+    pkill -KILL -f "^./aemu_postoffice" 2> /dev/null
+fi
+
+# El bloqueo de batería se mantiene mientras otro servidor siga encendido
+pgrep -f "^./wwfc" > /dev/null || pgrep -f "mhgurecomp-hubserver -addr" > /dev/null || termux-wake-unlock 2> /dev/null
+
+echo "Servidor de PPSSPP apagado."
+# Desde el comando "apagar" no hace falta la pausa
+[ -n "$SIN_PAUSA" ] || { echo "Esta ventana se cerrará en 3 segundos."; sleep 3; }

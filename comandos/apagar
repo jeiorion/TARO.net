@@ -1,0 +1,9 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Apaga un servidor (usa el mismo atajo que el widget). Uso: apagar wfc|mh|ppsspp
+case "$1" in
+    wfc)    atajo="Apagar servidor WFC" ;;
+    mh)     atajo="Apagar servidor MH" ;;
+    ppsspp) atajo="Apagar servidor PPSSPP" ;;
+    *) echo "Uso: apagar wfc | apagar mh | apagar ppsspp"; exit 1 ;;
+esac
+SIN_PAUSA=1 bash "$HOME/.shortcuts/$atajo"

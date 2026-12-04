@@ -1,0 +1,13 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Arranca el hub server de MHGURecomp (y MH4U para Android), compilado en ~/mhgu-hubserver. Ciérralo con Ctrl+C.
+
+# Evita que Android duerma Termux mientras el servidor está encendido
+termux-wake-lock 2> /dev/null || true
+
+echo "Servidor de hubs de Monster Hunter (puerto 39510, TCP y UDP)."
+echo "En el juego, pon la IP de ZeroTier de este teléfono (se ve en la app de ZeroTier) en:"
+echo "  Ajustes → Red → Hub server"
+echo ""
+
+cd "$HOME/mhgu-hubserver"
+./mhgurecomp-hubserver -addr :39510 -v

@@ -1,0 +1,14 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Enciende un servidor en esta ventana. Uso: encender wfc|mh|ppsspp
+case "$1" in
+    wfc)    patron="^./wwfc";                     script=iniciar.sh;        nombre="WFC" ;;
+    mh)     patron="mhgurecomp-hubserver -addr"; script=iniciar-mh.sh;     nombre="de Monster Hunter" ;;
+    ppsspp) patron="^./aemu_postoffice";          script=iniciar-ppsspp.sh; nombre="de PPSSPP" ;;
+    *) echo "Uso: encender wfc | encender mh | encender ppsspp"; exit 1 ;;
+esac
+
+if pgrep -f "$patron" > /dev/null; then
+    echo "El servidor $nombre ya está encendido."
+    exit 0
+fi
+exec bash "$HOME/$script"

@@ -1,0 +1,23 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Muestra los comandos para manejar los servidores
+cat <<'AYUDA'
+COMANDOS DE LOS SERVIDORES
+
+  estado            qué está encendido
+                    y las IP del teléfono
+
+  encender wfc      servidor WFC (melonDS)
+  encender mh       Monster Hunter
+  encender ppsspp   PPSSPP
+
+  apagar wfc
+  apagar mh
+  apagar ppsspp
+
+  servidores        muestra esta ayuda
+
+"encender" ocupa la ventana: ciérralo
+con Ctrl+C, o con "apagar" desde otra
+ventana (desliza desde el borde
+izquierdo y pulsa NEW SESSION).
+AYUDA

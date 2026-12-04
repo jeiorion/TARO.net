@@ -1,0 +1,29 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Muestra qué servidores están encendidos y las IP del teléfono
+mostrar() { # nombre, patrón de pgrep, puertos
+    if pgrep -f "$2" > /dev/null; then
+        printf "  %-15s ENCENDIDO\n" "$1"
+        printf "  %-15s puertos %s\n" "" "$3"
+    else
+        printf "  %-15s apagado\n" "$1"
+    fi
+}
+
+echo "SERVIDORES"
+mostrar "WFC" "^./wwfc" "8080, 29900..."
+mostrar "Monster Hunter" "mhgurecomp-hubserver -addr" "39510"
+mostrar "PPSSPP" "^./aemu_postoffice" "27312, 27313"
+if pgrep -f "^./aemu_postoffice" > /dev/null; then
+    online=$(curl -s -m 3 http://127.0.0.1:8888/ | grep -o "[0-9]* online" | head -1)
+    [ -n "$online" ] && printf "  %-15s jugadores: %s\n" "" "${online% online}"
+fi
+
+# ifconfig no funciona dentro de Termux (Android lo bloquea); mis-ips usa getifaddrs
+ips=$(mis-ips 2> /dev/null)
+zt=$(echo "$ips" | awk '$1 ~ /^(tun|zt)/ {print $2; exit}')
+wifi=$(echo "$ips" | awk '$1 == "wlan0" {print $2; exit}')
+echo ""
+echo "IP DEL TELÉFONO"
+echo "  ZeroTier: ${zt:-NO CONECTADO}"
+[ -z "$zt" ] && echo "            (abre ZeroTier y actívalo)"
+echo "  Wi-Fi:    ${wifi:-sin Wi-Fi}"
