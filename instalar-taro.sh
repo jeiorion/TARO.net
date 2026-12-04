@@ -3,8 +3,10 @@
 #   bash instalar-taro.sh              con menú
 #   bash instalar-taro.sh wfc ppsspp   sin menú (wfc, ppsspp, mh)
 # Se puede repetir: actualiza y recompila lo elegido. Instala también los comandos y los atajos del widget.
+# Los mensajes técnicos van a ~/taro-registro.txt; en pantalla solo se ve el avance.
 
 AQUI="$(cd "$(dirname "$0")" && pwd)"
+REGISTRO="$HOME/taro-registro.txt"
 
 # Fuera de la app de Termux (por ejemplo con adb run-as) PostgreSQL y Go se quedan colgados
 if [ -z "$TERMUX_VERSION" ]; then
@@ -21,7 +23,7 @@ instalado() { # nombre del servidor
         mh)     [ -x "$HOME/mhgu-hubserver/mhgurecomp-hubserver" ] ;;
     esac
 }
-marca() { instalado "$1" && echo "[instalado]" || echo ""; }
+marca() { instalado "$1" && echo "(ya instalado)" || echo ""; }
 
 elegidos=""
 if [ $# -gt 0 ]; then
@@ -34,15 +36,23 @@ if [ $# -gt 0 ]; then
 else
     while [ -z "$elegidos" ]; do
         clear
-        echo "TARO.net - instalador"
+        echo "========================================"
+        echo "   TARO.net - ¿Qué quieres instalar?"
+        echo "========================================"
         echo ""
-        echo "  1) WFC             DS en línea (melonDS LAN) $(marca wfc)"
-        echo "  2) PPSSPP          multijugador de PSP $(marca ppsspp)"
-        echo "  3) Monster Hunter  hubs de MHGU / MH4U $(marca mh)"
+        echo "  1) Juegos de DS en línea"
+        echo "     (con melonDS LAN) $(marca wfc)"
         echo ""
-        echo "Escribe los números que quieras separados"
-        echo "por espacios (por ejemplo: 1 2) y pulsa Enter."
-        echo "Lo ya instalado se actualiza."
+        echo "  2) Juegos de PSP con amigos"
+        echo "     (con PPSSPP) $(marca ppsspp)"
+        echo ""
+        echo "  3) Monster Hunter (MHGU / MH4U"
+        echo "     para Android) $(marca mh)"
+        echo ""
+        echo "Escribe los números que quieras, separados"
+        echo "por espacios, y pulsa Enter."
+        echo "Por ejemplo, para todo:  1 2 3"
+        echo ""
         read -r -p "> " respuesta
         for n in $respuesta; do
             case "$n" in
@@ -51,6 +61,11 @@ else
                 3) elegidos="$elegidos mh" ;;
             esac
         done
+        if [ -z "$elegidos" ]; then
+            echo ""
+            echo "Escribe al menos un número (1, 2 o 3)."
+            sleep 2
+        fi
     done
 fi
 
@@ -61,6 +76,42 @@ poner() { # origen, destino
     cp "$1" "$2.nuevo" && mv -f "$2.nuevo" "$2"
 }
 
+# Ejecuta un paso con su salida en el registro, mostrando un indicador mientras tanto
+paso() { # texto, comando...
+    local texto="$1"; shift
+    echo "== $texto ==" >> "$REGISTRO"
+    printf "  %s...  " "$texto"
+    "$@" >> "$REGISTRO" 2>&1 < /dev/null &
+    local pid=$! giro='|/-\' i=0 inicio=$SECONDS
+    while kill -0 "$pid" 2> /dev/null; do
+        printf "\b%s" "${giro:i++%4:1}"
+        sleep 0.5
+    done
+    wait "$pid"
+    local r=$?
+    local min=$(( (SECONDS - inicio) / 60 ))
+    if [ "$r" -eq 0 ]; then
+        printf "\blisto"
+        [ "$min" -gt 0 ] && printf " (%d min)" "$min"
+        printf "\n"
+    else
+        printf "\bFALLÓ\n"
+    fi
+    return "$r"
+}
+
+clear
+echo "========================================"
+echo "   Instalando..."
+echo "========================================"
+echo ""
+echo "Deja el celular cargando, con la pantalla"
+echo "encendida y Termux abierto hasta que"
+echo "termine. Los juegos de DS son lo que más"
+echo "tarda (unos 15-30 minutos)."
+echo ""
+: > "$REGISTRO"
+
 # Los atajos y los comandos buscan los scripts de arranque en la carpeta de inicio
 if [ "$AQUI" != "$HOME" ]; then
     for f in iniciar.sh iniciar-ppsspp.sh iniciar-mh.sh; do
@@ -68,39 +119,71 @@ if [ "$AQUI" != "$HOME" ]; then
     done
 fi
 
-resumen=""
+fallos=""
 for s in $elegidos; do
     case "$s" in
-        wfc)    nombre="WFC";            script=instalar.sh ;;
-        ppsspp) nombre="PPSSPP";         script=instalar-ppsspp.sh ;;
-        mh)     nombre="Monster Hunter"; script=instalar-mh.sh ;;
+        wfc)    nombre="Juegos de DS (WFC)";     script=instalar.sh ;;
+        ppsspp) nombre="Juegos de PSP (PPSSPP)"; script=instalar-ppsspp.sh ;;
+        mh)     nombre="Monster Hunter";         script=instalar-mh.sh ;;
     esac
+    paso "$nombre" bash "$AQUI/$script" || fallos="$fallos\n  - $nombre"
+done
+
+paso "Comandos y botones" bash -c '
+    bash "$1/instalar-comandos.sh" || exit 1
+    mkdir -p "$HOME/.shortcuts"
+    for f in "$1"/atajos/*; do
+        d="$HOME/.shortcuts/$(basename "$f")"
+        cmp -s "$f" "$d" || { cp "$f" "$d.nuevo" && mv -f "$d.nuevo" "$d"; }
+    done
+    chmod 700 "$HOME"/.shortcuts/*
+' _ "$AQUI" || fallos="$fallos\n  - Comandos y botones"
+
+echo ""
+if [ -n "$fallos" ]; then
+    echo "========================================"
+    echo "   Algo no salió bien"
+    echo "========================================"
     echo ""
-    echo "######## Instalando $nombre ########"
-    if bash "$AQUI/$script"; then
-        resumen="$resumen\n  $nombre: listo"
-    else
-        resumen="$resumen\n  $nombre: FALLÓ (mira los mensajes de arriba)"
-    fi
-done
-
-echo ""
-echo "######## Comandos y atajos ########"
-if bash "$AQUI/instalar-comandos.sh"; then
-    resumen="$resumen\n  Comandos (servidores, estado...): listos"
-else
-    resumen="$resumen\n  Comandos: FALLARON"
+    echo "Falló:"
+    echo -e "${fallos#\\n}"
+    echo ""
+    echo "Lo último que pasó:"
+    echo "----------------------------------------"
+    tail -n 12 "$REGISTRO"
+    echo "----------------------------------------"
+    echo ""
+    echo "Revisa tu internet y vuelve a intentarlo."
+    echo "Si sigue fallando, manda una captura de"
+    echo "esta pantalla a quien te pasó TARO.net."
+    echo "(Todo el detalle está en ~/taro-registro.txt)"
+    exit 1
 fi
-mkdir -p "$HOME/.shortcuts"
-for f in "$AQUI"/atajos/*; do
-    poner "$f" "$HOME/.shortcuts/$(basename "$f")"
-done
-chmod 700 "$HOME"/.shortcuts/*
-resumen="$resumen\n  Atajos del widget: copiados"
 
+zt=$(mis-ips 2> /dev/null | awk '$1 ~ /^(tun|zt)/ {print $2; exit}')
+echo "========================================"
+echo "   ¡Listo!"
+echo "========================================"
 echo ""
-echo "######## Resumen ########"
-echo -e "${resumen#\\n}"
+echo "Para encender un servidor, escribe:"
+for s in $elegidos; do
+    case "$s" in
+        wfc)    echo "   encender wfc      (DS)" ;;
+        ppsspp) echo "   encender ppsspp   (PSP)" ;;
+        mh)     echo "   encender mh       (Monster Hunter)" ;;
+    esac
+done
+echo "Para apagarlo: lo mismo con  apagar"
+echo "Para ver qué está encendido:  estado"
 echo ""
-echo "Escribe \"servidores\" para ver los comandos,"
-echo "o \"estado\" para ver qué está encendido."
+if [ -n "$zt" ]; then
+    echo "La IP que tus amigos tienen que poner:"
+    echo "   $zt"
+else
+    echo "Falta ZeroTier: instálalo en este celular,"
+    echo "únete a la red de tu grupo y luego escribe"
+    echo "estado  para ver la IP que tus amigos"
+    echo "tienen que poner."
+fi
+echo ""
+echo "¿No te acuerdas de nada? Escribe:  servidores"

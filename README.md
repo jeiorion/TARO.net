@@ -13,29 +13,100 @@ ustedes estén donde estén.
 
 Puedes instalar solo los que quieras. Todos usan muy pocos recursos y pueden estar encendidos a la vez.
 
-## Lo que necesitas
+## Instalarlo, paso a paso
 
-- Un celular Android que se quede encendido y conectado al Wi-Fi (probado con Android 13).
-- [Termux](https://github.com/termux/termux-app/releases) y, si quieres botones en la pantalla de inicio,
-  [Termux:Widget](https://github.com/termux/termux-widget/releases). Los dos de **GitHub**: la versión de Google
-  Play está abandonada, y las dos apps tienen que venir del mismo sitio.
-- ZeroTier en el celular servidor y en el de cada jugador, todos en la misma red. Quien crea la red en
-  [my.zerotier.com](https://my.zerotier.com) tiene que aprobar a cada uno que se une.
-- Desactivar la optimización de batería de Termux, para que Android no lo duerma.
+Hazlo en el celular que va a ser el servidor (puede ser uno viejo que ya no uses). Déjalo cargando y conectado
+al Wi-Fi mientras tanto.
 
-## Instalación
+### 1. Instala Termux
 
-Copia este repositorio al celular (por ejemplo a `~/TARO.net` en Termux) y ejecuta, **dentro de la app de
-Termux** (lanzado desde fuera, por ejemplo con `adb run-as`, PostgreSQL y Go se quedan colgados):
+Termux es la app donde funcionan los servidores. **No la instales desde Google Play**: esa versión está
+abandonada y no funciona. Descárgala de aquí:
+
+- [Termux en GitHub](https://github.com/termux/termux-app/releases/latest): baja hasta *Assets* y descarga el
+  archivo que termina en **`universal.apk`**. Ábrelo para instalarlo (si Android pregunta, permite instalar
+  apps de esa fuente).
+
+### 2. Pega el comando de instalación
+
+Abre Termux, espera a que termine de prepararse la primera vez, y pega este comando (mantén el dedo sobre la
+pantalla negra y pulsa **Paste** / **Pegar**). Luego pulsa Enter:
 
 ```
-bash ~/TARO.net/instalar-taro.sh
+pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/jeiorion/TARO.net/main/taro.sh | bash
 ```
 
-Un menú pregunta qué servidores instalar (marca los ya instalados): escribe sus números, por ejemplo `1 2`, y
-pulsa Enter. También instala los comandos y los atajos del widget, y al final muestra un resumen. Se puede
-repetir para actualizar, incluso con los servidores encendidos. Sin menú: `bash instalar-taro.sh wfc ppsspp`
-(`wfc`, `ppsspp`, `mh`).
+### 3. Elige qué quieres
+
+Aparece un menú. Escribe los números de lo que quieras y pulsa Enter (por ejemplo, para todo: `1 2 3`):
+
+- **1**: juegos de DS en línea (con melonDS LAN)
+- **2**: juegos de PSP con amigos (con PPSSPP)
+- **3**: Monster Hunter (MHGU / MH4U para Android)
+
+Ahora toca esperar. No cierres Termux ni apagues la pantalla. Los juegos de DS son lo que más tarda (unos 15
+a 30 minutos). Al terminar dice **¡Listo!**, o qué falló si algo salió mal.
+
+### 4. Conecta el celular con tus amigos (ZeroTier)
+
+ZeroTier crea una red privada entre ustedes, aunque cada uno esté en su casa:
+
+1. Uno del grupo crea una red gratis en [my.zerotier.com](https://my.zerotier.com) y comparte su **Network
+   ID** (16 letras y números).
+2. Todos (el celular servidor y cada jugador) instalan **ZeroTier One** desde Google Play, pulsan **+**, pegan
+   el Network ID y lo activan.
+3. Quien creó la red entra en my.zerotier.com y marca la casilla **Auth** de cada uno que se unió.
+
+### 5. Enciende los servidores
+
+En Termux, escribe:
+
+| Para | Encender | Apagar |
+|---|---|---|
+| DS | `encender wfc` | `apagar wfc` |
+| PSP | `encender ppsspp` | `apagar ppsspp` |
+| Monster Hunter | `encender mh` | `apagar mh` |
+
+Cada servidor encendido ocupa su ventana de Termux: déjala abierta. Para escribir otra cosa, abre otra
+ventana deslizando desde el borde izquierdo y pulsando **NEW SESSION**.
+
+`estado` muestra qué está encendido y **la IP que tus amigos tienen que poner** (la de ZeroTier).
+`servidores` muestra esta lista. Si prefieres botones en la pantalla de inicio, mira
+[Botones en la pantalla de inicio](#botones-en-la-pantalla-de-inicio).
+
+Para que Android no apague Termux, ve a *Ajustes → Apps → Termux → Batería* y elige **Sin restricciones**.
+
+### 6. Tus amigos
+
+Cada uno pone la IP del celular servidor en su juego o emulador:
+
+- **DS (melonDS LAN):** *Ajustes → Sistema → Servidor WFC personalizado*. Luego, en el juego, el modo Nintendo WFC.
+- **PSP (PPSSPP):** *Ajustes → Red*: activa la red, pon la IP en *Servidor ad hoc* y activa *Try to use
+  server-provided packet relay*. Luego, el multijugador local (ad hoc) del juego.
+- **Monster Hunter:** *Ajustes → Red → Hub server*.
+
+### Actualizar
+
+Vuelve a pegar el comando del paso 2 y elige lo que quieras actualizar. Se puede hacer con los servidores
+encendidos: después, apágalos y vuelve a encenderlos.
+
+## Detalles técnicos
+
+Lo que sigue es para quien quiera saber cómo funciona por dentro o instalar las cosas por separado.
+
+### Requisitos
+
+- Android (probado con Android 13). Termux de **GitHub** (o F-Droid); Termux:Widget, si se usa, del mismo sitio.
+- ZeroTier en el celular servidor y en el de cada jugador, todos en la misma red.
+- La optimización de batería de Termux desactivada, para que Android no lo duerma.
+
+### Qué hace la instalación
+
+`taro.sh` actualiza Termux, instala git, descarga TARO.net en `~/TARO.net` (o lo actualiza) y abre
+`instalar-taro.sh`, el menú. Este ejecuta el instalador de cada servidor elegido, instala los comandos y los
+atajos del widget y termina con un resumen; los mensajes técnicos van a `~/taro-registro.txt`. Sin menú:
+`bash ~/TARO.net/instalar-taro.sh wfc ppsspp` (`wfc`, `ppsspp`, `mh`). Hay que ejecutarlo **dentro de la app
+de Termux**: lanzado desde fuera (por ejemplo con `adb run-as`), PostgreSQL y Go se quedan colgados.
 
 Los instaladores descargan el código de WFC y PPSSPP de sus repositorios oficiales y lo compilan en el celular. El
 de Monster Hunter viene incluido en `mh-server/` (ver Licencias). Ningún programa ya compilado viene incluido.
@@ -43,7 +114,7 @@ de Monster Hunter viene incluido en `mh-server/` (ver Licencias). Ningún progra
 Abajo está lo que hace cada instalador, por si prefieres ejecutarlos por separado (desde la carpeta de inicio,
 con los `iniciar*.sh` ahí).
 
-### WFC (juegos de DS)
+#### WFC (juegos de DS)
 
 ```
 bash instalar.sh
@@ -65,7 +136,7 @@ Un melonDS normal o una DS/3DS real no hacen nada de eso, así que no pueden usa
 En cada teléfono que juega: pon la IP de ZeroTier del celular servidor en *Servidor WFC personalizado* y entra en
 el modo Nintendo WFC del juego.
 
-### PPSSPP (juegos de PSP)
+#### PPSSPP (juegos de PSP)
 
 ```
 bash instalar-ppsspp.sh
@@ -84,7 +155,7 @@ En el PPSSPP de cada jugador, en *Ajustes → Red*:
 
 Luego entren todos al multijugador local (ad hoc) del juego.
 
-### Monster Hunter (MHGU y MH4U para Android)
+#### Monster Hunter (MHGU y MH4U para Android)
 
 El hub server viene incluido en `mh-server/`: la versión 0.1.6 de MHGU for Android, publicada con licencia MIT
 (ver `mh-server/ORIGEN.md`). Sirve a los juegos que usan ese protocolo de hubs: MHGU for Android, MH4U for Android
@@ -96,15 +167,12 @@ y MHGURecomp. Otros ports de Monster Hunter con su propio sistema de red necesit
 2. Se enciende con `bash iniciar-mh.sh`. Usa el puerto 39510 (TCP y UDP).
 3. En el juego, cada jugador pone la IP de ZeroTier del celular servidor en *Ajustes → Red → Hub server*.
 
-## Encender y apagar
+### Encender y apagar
 
-### Comandos
+#### Comandos
 
-```
-bash instalar-comandos.sh
-```
-
-Después, desde cualquier ventana de Termux:
+El instalador los deja listos (también se pueden instalar solos con `bash instalar-comandos.sh`). Desde
+cualquier ventana de Termux:
 
 | Comando | Qué hace |
 |---|---|
@@ -119,19 +187,18 @@ Después, desde cualquier ventana de Termux:
 `estado` usa un pequeño programa, `mis-ips`, que el instalador compila: dentro de Termux, Android no deja que
 `ifconfig` vea las interfaces de red.
 
-### Botones en la pantalla de inicio
+#### Botones en la pantalla de inicio
 
-Con Termux:Widget instalado:
+El instalador ya deja los botones preparados (en `~/.shortcuts/`). Solo falta:
 
-```
-mkdir -p ~/.shortcuts && cp atajos/* ~/.shortcuts/ && chmod 700 ~/.shortcuts/*
-```
+1. Instalar [Termux:Widget](https://github.com/termux/termux-widget/releases/latest) desde GitHub, igual que
+   Termux (el `.apk` de *Assets*).
+2. Mantener el dedo en un hueco de la pantalla de inicio → *Widgets* → **Termux:Widget**, y ponerlo.
 
-Luego añade el widget de Termux a la pantalla de inicio. Hay un botón para encender y otro para apagar cada
-servidor. Mientras algún servidor esté encendido, Termux mantiene un bloqueo para que el celular no lo duerma; se
+Hay un botón para encender y otro para apagar cada servidor. Mientras algún servidor esté encendido, Termux mantiene un bloqueo para que el celular no lo duerma; se
 suelta al apagar el último.
 
-## Cosas a tener en cuenta
+### Cosas a tener en cuenta
 
 - **La IP de ZeroTier puede cambiar** (por ejemplo, si cambias de red). `estado` muestra la de ahora: si cambia,
   hay que ponerla de nuevo en los emuladores y juegos.
@@ -143,15 +210,22 @@ suelta al apagar el último.
 
 ## Licencias
 
-Los scripts de este repositorio son de TARO.net. Cada servidor conserva su propia licencia y sus autores:
+Los scripts de TARO.net (instaladores, comandos y atajos) tienen **licencia MIT** (ver `LICENSE`): cualquiera
+puede usarlos, copiarlos y modificarlos, manteniendo el aviso de copyright.
 
-- **WiiLink WFC** (WiiLink24) y **aemu_postoffice** (Kethen): no vienen incluidos; los instaladores los descargan
-  de sus repositorios oficiales.
-- **Hub server de Monster Hunter**: `mh-server/` es una copia sin cambios de la carpeta `server/` de
-  [MHGU for Android](https://github.com/khorne-hub/gu-native) 0.1.6, basada en
-  [MHGURecomp](https://github.com/morerokk/MHGURecomp). Esa versión se publicó con licencia MIT
-  (Copyright (c) 2026 Rokk), incluida en `mh-server/LICENSE`. Las versiones 0.1.7 y posteriores de MHGU for
-  Android tienen otra licencia que no permite redistribuirlas, y no se usan aquí.
+Cada servidor conserva su propia licencia y sus autores:
 
-Antes de hacer público este repositorio, conviene revisar las licencias de WiiLink WFC y aemu_postoffice. Este
-proyecto no incluye ni ayuda a conseguir juegos, ROMs ni claves.
+| Servidor | Autores | Licencia | ¿Viene incluido? |
+|---|---|---|---|
+| [WiiLink WFC](https://github.com/WiiLink24/wfc-server) | WiiLink24 | AGPL-3.0 | No: el instalador lo descarga de su repositorio y lo compila sin cambios |
+| [aemu_postoffice](https://github.com/Kethen/aemu_postoffice) | Kethen | GPL-3.0 | No: el instalador lo descarga y lo compila, corrigiendo una línea que clang no acepta |
+| Hub server de Monster Hunter | Rokk ([MHGURecomp](https://github.com/morerokk/MHGURecomp)), vía [MHGU for Android](https://github.com/khorne-hub/gu-native) 0.1.6 | MIT | Sí, en `mh-server/`, sin cambios y con su `LICENSE` (ver `mh-server/ORIGEN.md`) |
+
+- Las versiones 0.1.7 y posteriores de MHGU for Android tienen otra licencia que no permite redistribuirlas, y
+  no se usan aquí.
+- La AGPL de WiiLink WFC pide que, si alguien **modifica** su código y lo usa para dar servicio a otros, ofrezca
+  ese código modificado a los jugadores. TARO.net no lo modifica: solo escribe su archivo de configuración.
+- La GPL de aemu_postoffice pide que quien **comparta el programa ya compilado** comparta también su código.
+  TARO.net no reparte programas compilados: cada celular compila el suyo.
+
+Este proyecto no incluye ni ayuda a conseguir juegos, ROMs ni claves.
