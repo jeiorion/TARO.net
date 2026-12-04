@@ -25,10 +25,21 @@ Puedes instalar solo los que quieras. Todos usan muy pocos recursos y pueden est
 
 ## Instalación
 
-Copia los archivos de este repositorio a la carpeta de inicio de Termux y ejecuta cada instalador **dentro de la
-app de Termux** (lanzados desde fuera, por ejemplo con `adb run-as`, PostgreSQL y Go se quedan colgados). Los
-instaladores descargan el código de cada servidor de su repositorio oficial y lo compilan en el celular: este
-repositorio no incluye código ni programas de otros proyectos.
+Copia este repositorio al celular (por ejemplo a `~/TARO.net` en Termux) y ejecuta, **dentro de la app de
+Termux** (lanzado desde fuera, por ejemplo con `adb run-as`, PostgreSQL y Go se quedan colgados):
+
+```
+bash ~/TARO.net/instalar-taro.sh
+```
+
+Un menú pregunta qué servidores instalar (marca los ya instalados): escribe sus números, por ejemplo `1 2`, y
+pulsa Enter. También instala los comandos y los atajos del widget, y al final muestra un resumen. Se puede
+repetir para actualizar, incluso con los servidores encendidos. Sin menú: `bash instalar-taro.sh wfc ppsspp`
+(`wfc`, `ppsspp`, `mh`).
+
+Los instaladores descargan el código de cada servidor de su repositorio oficial y lo compilan en el celular: este
+repositorio no incluye código ni programas de otros proyectos. Abajo está lo que hace cada uno, por si prefieres
+ejecutarlos por separado (desde la carpeta de inicio, con los `iniciar*.sh` ahí).
 
 ### WFC (juegos de DS)
 
@@ -77,12 +88,9 @@ El hub server está en la carpeta `server/` del repositorio de MHGU for Android.
 compilarlo para uso personal, así que este repositorio no lo incluye ni lo descarga: cada quien lo obtiene de su
 repositorio.
 
-1. Copia el código de `server/` a `~/mhgu-hubserver` y compílalo dentro de Termux, sin cgo (el enlazador de C de
-   Termux falla con él):
-   ```
-   pkg install golang
-   cd ~/mhgu-hubserver && CGO_ENABLED=0 go build -o mhgurecomp-hubserver .
-   ```
+1. Copia el contenido de `server/` (main.go, go.mod...) a `~/mhgu-hubserver` y elige *Monster Hunter* en el
+   menú, o ejecuta `bash instalar-mh.sh`. Instala Go y lo compila sin cgo (el enlazador de C de Termux falla con
+   él). Si el código está en otra carpeta: `bash instalar-mh.sh <carpeta>`.
 2. Se enciende con `bash iniciar-mh.sh`. Usa el puerto 39510 (TCP y UDP).
 3. En el juego, cada jugador pone la IP de ZeroTier del celular servidor en *Ajustes → Red → Hub server*.
 
