@@ -1,9 +1,16 @@
 # TARO.net
 
-Un servidor de juegos en un celular Android viejo, para jugar en línea con tus amigos sin que nadie tenga que
-hacer de anfitrión. El celular se queda encendido con [Termux](https://github.com/termux/termux-app/releases),
-y todos se conectan a él a través de [ZeroTier](https://www.zerotier.com/), que crea una red privada entre
-ustedes estén donde estén.
+**Un servidor de bolsillo**: dale una segunda vida a ese celular Android que ya no usas y conviértelo en un
+pequeño servidor para jugar con tus amigos, sin que nadie tenga que hacer de anfitrión.
+
+TARO.net es un proyecto modesto. No pretende competir con los servidores públicos de cada comunidad ni montar
+nada grande: solo junta, en unos scripts sencillos, lo necesario para que un grupo de amigos tenga su propio
+servidor en un aparato que estaba guardado en un cajón. El celular se queda encendido con
+[Termux](https://github.com/termux/termux-app/releases), y todos se conectan a él a través de
+[ZeroTier](https://www.zerotier.com/), que crea una red privada entre ustedes estén donde estén.
+
+Todo el mérito de los servidores es de sus autores (ver [Licencias](#licencias)): TARO.net solo los instala y
+los prepara para que funcionen en un celular.
 
 | Servidor | Para qué sirve | Funciona con |
 |---|---|---|
