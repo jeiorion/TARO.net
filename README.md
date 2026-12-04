@@ -9,7 +9,7 @@ ustedes estén donde estén.
 |---|---|---|
 | **WFC** ([WiiLink WFC](https://github.com/WiiLink24/wfc-server)) | El modo en línea Nintendo WFC de los juegos de DS | melonDS LAN (ver abajo) |
 | **PPSSPP** ([aemu_postoffice](https://github.com/Kethen/aemu_postoffice)) | El multijugador ad hoc de PSP, con relay | PPSSPP 1.20 o superior, el normal |
-| **Monster Hunter** (hub server de MHGURecomp) | Los hubs de MHGU y MH4U para Android | Las apps de MHGU/MH4U para Android |
+| **Monster Hunter** (hub server de MHGURecomp) | Los hubs de MHGU y MH4U para Android | MHGU/MH4U para Android y MHGURecomp |
 
 Puedes instalar solo los que quieras. Todos usan muy pocos recursos y pueden estar encendidos a la vez.
 
@@ -37,9 +37,11 @@ pulsa Enter. También instala los comandos y los atajos del widget, y al final m
 repetir para actualizar, incluso con los servidores encendidos. Sin menú: `bash instalar-taro.sh wfc ppsspp`
 (`wfc`, `ppsspp`, `mh`).
 
-Los instaladores descargan el código de cada servidor de su repositorio oficial y lo compilan en el celular: este
-repositorio no incluye código ni programas de otros proyectos. Abajo está lo que hace cada uno, por si prefieres
-ejecutarlos por separado (desde la carpeta de inicio, con los `iniciar*.sh` ahí).
+Los instaladores descargan el código de WFC y PPSSPP de sus repositorios oficiales y lo compilan en el celular. El
+de Monster Hunter viene incluido en `mh-server/` (ver Licencias). Ningún programa ya compilado viene incluido.
+
+Abajo está lo que hace cada instalador, por si prefieres ejecutarlos por separado (desde la carpeta de inicio,
+con los `iniciar*.sh` ahí).
 
 ### WFC (juegos de DS)
 
@@ -84,13 +86,13 @@ Luego entren todos al multijugador local (ad hoc) del juego.
 
 ### Monster Hunter (MHGU y MH4U para Android)
 
-El hub server está en la carpeta `server/` del repositorio de MHGU for Android. Su licencia solo permite
-compilarlo para uso personal, así que este repositorio no lo incluye ni lo descarga: cada quien lo obtiene de su
-repositorio.
+El hub server viene incluido en `mh-server/`: la versión 0.1.6 de MHGU for Android, publicada con licencia MIT
+(ver `mh-server/ORIGEN.md`). Sirve a los juegos que usan ese protocolo de hubs: MHGU for Android, MH4U for Android
+y MHGURecomp. Otros ports de Monster Hunter con su propio sistema de red necesitarían su propio servidor.
 
-1. Copia el contenido de `server/` (main.go, go.mod...) a `~/mhgu-hubserver` y elige *Monster Hunter* en el
-   menú, o ejecuta `bash instalar-mh.sh`. Instala Go y lo compila sin cgo (el enlazador de C de Termux falla con
-   él). Si el código está en otra carpeta: `bash instalar-mh.sh <carpeta>`.
+1. Elige *Monster Hunter* en el menú, o ejecuta `bash instalar-mh.sh`. Instala Go y compila el servidor sin cgo
+   (el enlazador de C de Termux falla con él). Para compilar otra versión del código:
+   `bash instalar-mh.sh <carpeta con main.go y go.mod>`.
 2. Se enciende con `bash iniciar-mh.sh`. Usa el puerto 39510 (TCP y UDP).
 3. En el juego, cada jugador pone la IP de ZeroTier del celular servidor en *Ajustes → Red → Hub server*.
 
@@ -141,7 +143,15 @@ suelta al apagar el último.
 
 ## Licencias
 
-Los scripts de este repositorio son de TARO.net. Cada servidor conserva su propia licencia y sus autores: WiiLink
-WFC (WiiLink24), aemu_postoffice (Kethen) y el hub server de MHGU for Android (khorne-hub). Antes de hacer público
-este repositorio, hay que revisar esas licencias y pedir permiso a khorne-hub para todo lo que toque su servidor.
-Este proyecto no incluye ni ayuda a conseguir juegos, ROMs ni claves.
+Los scripts de este repositorio son de TARO.net. Cada servidor conserva su propia licencia y sus autores:
+
+- **WiiLink WFC** (WiiLink24) y **aemu_postoffice** (Kethen): no vienen incluidos; los instaladores los descargan
+  de sus repositorios oficiales.
+- **Hub server de Monster Hunter**: `mh-server/` es una copia sin cambios de la carpeta `server/` de
+  [MHGU for Android](https://github.com/khorne-hub/gu-native) 0.1.6, basada en
+  [MHGURecomp](https://github.com/morerokk/MHGURecomp). Esa versión se publicó con licencia MIT
+  (Copyright (c) 2026 Rokk), incluida en `mh-server/LICENSE`. Las versiones 0.1.7 y posteriores de MHGU for
+  Android tienen otra licencia que no permite redistribuirlas, y no se usan aquí.
+
+Antes de hacer público este repositorio, conviene revisar las licencias de WiiLink WFC y aemu_postoffice. Este
+proyecto no incluye ni ayuda a conseguir juegos, ROMs ni claves.

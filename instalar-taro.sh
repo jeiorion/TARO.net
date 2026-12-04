@@ -39,7 +39,6 @@ else
         echo "  1) WFC             DS en línea (melonDS LAN) $(marca wfc)"
         echo "  2) PPSSPP          multijugador de PSP $(marca ppsspp)"
         echo "  3) Monster Hunter  hubs de MHGU / MH4U $(marca mh)"
-        echo "                     (necesita su código aparte, ver README)"
         echo ""
         echo "Escribe los números que quieras separados"
         echo "por espacios (por ejemplo: 1 2) y pulsa Enter."
