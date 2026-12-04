@@ -1,6 +1,6 @@
 # Origen de esta carpeta
 
-El hub server de MHGURecomp, copiado sin cambios de la carpeta `server/` de
+El hub server de MHGURecomp, copiado sin cambios (salvo los finales de línea, aquí de Unix) de la carpeta `server/` de
 [khorne-hub/gu-native](https://github.com/khorne-hub/gu-native) en la versión **0.1.6** (etiqueta `v0.1.6`, commit
 `9a1aef780271288a969905581281a68fa3c1e10d`), publicada con la **licencia MIT** (Copyright (c) 2026 Rokk). La licencia
 está en `LICENSE`, tal como venía en esa versión.
