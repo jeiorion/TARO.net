@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # Instala un servidor WiiLink WFC (https://github.com/WiiLink24/wfc-server) en Termux, para jugar por WFC
-# a través de ZeroTier con melonDS LAN. Se puede ejecutar varias veces: solo hace lo que falte.
+# a través de ZeroTier con melonDS N. Se puede ejecutar varias veces: solo hace lo que falte.
 set -e
 
 WFC_DIR="$HOME/wfc-server"
@@ -53,8 +53,8 @@ cd "$WFC_DIR"
 go build
 
 echo "== 5/5 Escribiendo la configuración =="
-# Android no deja usar puertos por debajo de 1024 sin root: el servidor HTTP escucha en el 8080 y melonDS LAN
-# redirige ahí las conexiones al puerto 80. Los juegos inician sesión por HTTP (melonDS LAN cambia https por
+# Android no deja usar puertos por debajo de 1024 sin root: el servidor HTTP escucha en el 8080 y melonDS N
+# redirige ahí las conexiones al puerto 80. Los juegos inician sesión por HTTP (melonDS N cambia https por
 # http en memoria), así que el HTTPS queda desactivado
 cat > "$WFC_DIR/config.xml" << EOF
 <Config>

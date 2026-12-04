@@ -12,7 +12,7 @@ if ! pg_ctl -D "$PGDATA" status > /dev/null 2>&1; then
 fi
 
 echo "Pon la IP de ZeroTier de este teléfono (se ve en la app de ZeroTier) en:"
-echo "  melonDS LAN → Ajustes → Sistema → Servidor WFC personalizado"
+echo "  melonDS N → Ajustes → Sistema → Servidor WFC personalizado"
 echo ""
 
 cd "$HOME/wfc-server"

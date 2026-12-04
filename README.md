@@ -14,7 +14,7 @@ los prepara para que funcionen en un celular.
 
 | Servidor | Para qué sirve | Funciona con |
 |---|---|---|
-| **WFC** ([WiiLink WFC](https://github.com/WiiLink24/wfc-server)) | El modo en línea Nintendo WFC de los juegos de DS | melonDS LAN (ver abajo) |
+| **WFC** ([WiiLink WFC](https://github.com/WiiLink24/wfc-server)) | El modo en línea Nintendo WFC de los juegos de DS | [melonDS N](https://github.com/jeiorion/melonDS-N/releases/latest) (ver abajo) |
 | **PPSSPP** ([aemu_postoffice](https://github.com/Kethen/aemu_postoffice)) | El multijugador ad hoc de PSP, con relay | PPSSPP 1.20 o superior, el normal |
 | **Monster Hunter** (hub server de MHGURecomp) | Los hubs de MHGU y MH4U para Android | MHGU/MH4U para Android y MHGURecomp |
 
@@ -47,7 +47,7 @@ pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/jeiorion/TAR
 
 Aparece un menú. Escribe los números de lo que quieras y pulsa Enter (por ejemplo, para todo: `1 2 3`):
 
-- **1**: juegos de DS en línea (con melonDS LAN)
+- **1**: juegos de DS en línea (con melonDS N)
 - **2**: juegos de PSP con amigos (con PPSSPP)
 - **3**: Monster Hunter (MHGU / MH4U para Android)
 
@@ -87,7 +87,8 @@ Para que Android no apague Termux, ve a *Ajustes → Apps → Termux → Baterí
 
 Cada uno pone la IP del celular servidor en su juego o emulador:
 
-- **DS (melonDS LAN):** *Ajustes → Sistema → Servidor WFC personalizado*. Luego, en el juego, el modo Nintendo WFC.
+- **DS:** instalan [melonDS N](https://github.com/jeiorion/melonDS-N/releases/latest) (el `.apk` de la última versión) y ponen la IP en *Ajustes → Sistema → Servidor WFC
+  personalizado*. Luego, en el juego, el modo Nintendo WFC.
 - **PSP (PPSSPP):** *Ajustes → Red*: activa la red, pon la IP en *Servidor ad hoc* y activa *Try to use
   server-provided packet relay*. Luego, el multijugador local (ad hoc) del juego.
 - **Monster Hunter:** *Ajustes → Red → Hub server*.
@@ -130,15 +131,19 @@ bash instalar.sh
 Instala Go y PostgreSQL, crea la base de datos (con contraseñas al azar, guardadas en `~/.wfc-secretos`) y
 compila el servidor. Se enciende con `bash iniciar.sh`.
 
-**Solo funciona con melonDS LAN**, que tiene el ajuste *Ajustes → Sistema → Servidor WFC personalizado (IP)*. Con
-una IP puesta, el emulador:
+**Solo funciona con [melonDS N](https://github.com/jeiorion/melonDS-N/releases/latest)**, una versión no oficial de
+melonDS para Android que tiene el ajuste *Ajustes → Sistema → Servidor WFC personalizado (IP)*. Con una IP puesta,
+el emulador:
 
 1. resuelve los nombres de Nintendo (`*.nintendowifi.net`) a esa IP;
 2. manda las conexiones HTTP del puerto 80 al 8080, porque Android no deja usar puertos por debajo de 1024 sin root;
 3. cambia `https://` por `http://` en las direcciones de Nintendo en la memoria del juego, para no necesitar los
    certificados de Nintendo. La ROM no se modifica.
 
-Un melonDS normal o una DS/3DS real no hacen nada de eso, así que no pueden usar este servidor.
+Un melonDS normal o una DS/3DS real no hacen nada de eso, así que no pueden usar este servidor (necesitaría los
+puertos 53, 80 y 443, que Android no deja usar sin root, y certificados de Nintendo). Quien use el melonDS oficial
+puede jugar en línea con el servidor público de [WiiLink](https://wiilink.ca), poniendo su DNS en los ajustes WFC
+de la DS emulada.
 
 En cada teléfono que juega: pon la IP de ZeroTier del celular servidor en *Servidor WFC personalizado* y entra en
 el modo Nintendo WFC del juego.

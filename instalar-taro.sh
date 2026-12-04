@@ -41,7 +41,7 @@ else
         echo "========================================"
         echo ""
         echo "  1) Juegos de DS en línea"
-        echo "     (con melonDS LAN) $(marca wfc)"
+        echo "     (con melonDS N) $(marca wfc)"
         echo ""
         echo "  2) Juegos de PSP con amigos"
         echo "     (con PPSSPP) $(marca ppsspp)"
