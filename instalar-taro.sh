@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # Instalador de TARO.net: elige qué servidores instalar. Ejecútalo dentro de la app de Termux:
 #   bash instalar-taro.sh              con menú
-#   bash instalar-taro.sh wfc ppsspp   sin menú (wfc, ppsspp, mh)
+#   bash instalar-taro.sh wfc ppsspp   sin menú (wfc, ppsspp, mh, panel)
 # Se puede repetir: actualiza y recompila lo elegido. Instala también los comandos y los atajos del widget.
 # Los mensajes técnicos van a ~/taro-registro.txt; en pantalla solo se ve el avance.
 
@@ -21,6 +21,7 @@ instalado() { # nombre del servidor
         wfc)    [ -x "$HOME/wfc-server/wwfc" ] ;;
         ppsspp) [ -x "$HOME/aemu_postoffice/server_cpp/aemu_postoffice" ] ;;
         mh)     [ -x "$HOME/mhgu-hubserver/mhgurecomp-hubserver" ] ;;
+        panel)  [ -x "$HOME/taro-panel/taro-panel" ] ;;
     esac
 }
 marca() { instalado "$1" && echo "(ya instalado)" || echo ""; }
@@ -29,8 +30,8 @@ elegidos=""
 if [ $# -gt 0 ]; then
     for s in "$@"; do
         case "$s" in
-            wfc|ppsspp|mh) elegidos="$elegidos $s" ;;
-            *) echo "No conozco \"$s\". Usa: wfc, ppsspp o mh"; exit 1 ;;
+            wfc|ppsspp|mh|panel) elegidos="$elegidos $s" ;;
+            *) echo "No conozco \"$s\". Usa: wfc, ppsspp, mh o panel"; exit 1 ;;
         esac
     done
 else
@@ -49,9 +50,12 @@ else
         echo "  3) Monster Hunter (MHGU / MH4U"
         echo "     para Android) $(marca mh)"
         echo ""
+        echo "  4) Panel web: ve y maneja todo desde"
+        echo "     el navegador $(marca panel)"
+        echo ""
         echo "Escribe los números que quieras, separados"
         echo "por espacios, y pulsa Enter."
-        echo "Por ejemplo, para todo:  1 2 3"
+        echo "Por ejemplo, para todo:  1 2 3 4"
         echo ""
         read -r -p "> " respuesta
         for n in $respuesta; do
@@ -59,11 +63,12 @@ else
                 1) elegidos="$elegidos wfc" ;;
                 2) elegidos="$elegidos ppsspp" ;;
                 3) elegidos="$elegidos mh" ;;
+                4) elegidos="$elegidos panel" ;;
             esac
         done
         if [ -z "$elegidos" ]; then
             echo ""
-            echo "Escribe al menos un número (1, 2 o 3)."
+            echo "Escribe al menos un número (del 1 al 4)."
             sleep 2
         fi
     done
@@ -114,7 +119,7 @@ echo ""
 
 # Los atajos y los comandos buscan los scripts de arranque en la carpeta de inicio
 if [ "$AQUI" != "$HOME" ]; then
-    for f in iniciar.sh iniciar-ppsspp.sh iniciar-mh.sh; do
+    for f in iniciar.sh iniciar-ppsspp.sh iniciar-mh.sh iniciar-panel.sh; do
         poner "$AQUI/$f" "$HOME/$f"
     done
 fi
@@ -125,6 +130,7 @@ for s in $elegidos; do
         wfc)    nombre="Juegos de DS (WFC)";     script=instalar.sh ;;
         ppsspp) nombre="Juegos de PSP (PPSSPP)"; script=instalar-ppsspp.sh ;;
         mh)     nombre="Monster Hunter";         script=instalar-mh.sh ;;
+        panel)  nombre="Panel web";              script=instalar-panel.sh ;;
     esac
     paso "$nombre" bash "$AQUI/$script" || fallos="$fallos\n  - $nombre"
 done
@@ -171,6 +177,7 @@ for s in $elegidos; do
         wfc)    echo "   encender wfc      (DS)" ;;
         ppsspp) echo "   encender ppsspp   (PSP)" ;;
         mh)     echo "   encender mh       (Monster Hunter)" ;;
+        panel)  echo "   encender panel    (panel web)" ;;
     esac
 done
 echo "Para apagarlo: lo mismo con  apagar"
@@ -185,5 +192,12 @@ else
     echo "estado  para ver la IP que tus amigos"
     echo "tienen que poner."
 fi
+case " $elegidos " in
+    *" panel "*)
+        echo ""
+        echo "El panel se abre en el navegador, en"
+        echo "   http://${zt:-<IP de ZeroTier>}:8000"
+        echo "(el PIN sale al encenderlo)" ;;
+esac
 echo ""
 echo "¿No te acuerdas de nada? Escribe:  servidores"

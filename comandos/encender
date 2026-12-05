@@ -1,14 +1,19 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Enciende un servidor en esta ventana. Uso: encender wfc|mh|ppsspp
+# Enciende un servidor (o el panel web) en esta ventana. Uso: encender wfc|mh|ppsspp|panel
 case "$1" in
     wfc)    patron="^./wwfc";                     script=iniciar.sh;        nombre="WFC" ;;
     mh)     patron="mhgurecomp-hubserver -addr"; script=iniciar-mh.sh;     nombre="de Monster Hunter" ;;
     ppsspp) patron="^./aemu_postoffice";          script=iniciar-ppsspp.sh; nombre="de PPSSPP" ;;
-    *) echo "Uso: encender wfc | encender mh | encender ppsspp"; exit 1 ;;
+    panel)  patron="taro-panel -addr";            script=iniciar-panel.sh;  nombre="panel" ;;
+    *) echo "Uso: encender wfc | encender mh | encender ppsspp | encender panel"; exit 1 ;;
 esac
 
 if pgrep -f "$patron" > /dev/null; then
-    echo "El servidor $nombre ya está encendido."
+    if [ "$1" = panel ]; then
+        echo "El panel ya está encendido. Para ver su dirección y el PIN escribe:  estado"
+    else
+        echo "El servidor $nombre ya está encendido."
+    fi
     exit 0
 fi
 exec bash "$HOME/$script"

@@ -10,4 +10,5 @@ echo "  Ajustes → Red → Hub server"
 echo ""
 
 cd "$HOME/mhgu-hubserver"
-./mhgurecomp-hubserver -addr :39510 -v
+# La página de estado (solo dentro del teléfono) es para el panel de TARO.net
+./mhgurecomp-hubserver -addr :39510 -v -status 127.0.0.1:39511

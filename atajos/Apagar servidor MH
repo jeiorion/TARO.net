@@ -11,8 +11,9 @@ if pgrep -f "mhgurecomp-hubserver -addr" > /dev/null; then
     pkill -KILL -f "mhgurecomp-hubserver -addr" 2> /dev/null
 fi
 
-# El bloqueo de batería se mantiene mientras otro servidor siga encendido
-pgrep -f "^./wwfc" > /dev/null || pgrep -f "^./aemu_postoffice" > /dev/null || termux-wake-unlock 2> /dev/null
+# El bloqueo de batería se mantiene mientras otro servidor o el panel sigan encendidos
+pgrep -f "^./wwfc" > /dev/null || pgrep -f "^./aemu_postoffice" > /dev/null || \
+    pgrep -f "taro-panel -addr" > /dev/null || termux-wake-unlock 2> /dev/null
 
 echo "Servidor de Monster Hunter apagado."
 # Desde el comando "apagar" no hace falta la pausa

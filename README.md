@@ -20,6 +20,10 @@ los prepara para que funcionen en un celular.
 
 Puedes instalar solo los que quieras. Todos usan muy pocos recursos y pueden estar encendidos a la vez.
 
+Y si quieres verlo todo de un vistazo, hay un **panel web**: desde el navegador de cualquier celular o PC de tu
+red ZeroTier ves la memoria y la carga del celular servidor, qué servidores están encendidos, cuántos jugadores
+hay y en qué salas, y puedes encenderlos o apagarlos (con un PIN).
+
 ## Instalarlo, paso a paso
 
 Hazlo en el celular que va a ser el servidor (puede ser uno viejo que ya no uses). Déjalo cargando y conectado
@@ -45,11 +49,12 @@ pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/jeiorion/TAR
 
 ### 3. Elige qué quieres
 
-Aparece un menú. Escribe los números de lo que quieras y pulsa Enter (por ejemplo, para todo: `1 2 3`):
+Aparece un menú. Escribe los números de lo que quieras y pulsa Enter (por ejemplo, para todo: `1 2 3 4`):
 
 - **1**: juegos de DS en línea (con melonDS N)
 - **2**: juegos de PSP con amigos (con PPSSPP)
 - **3**: Monster Hunter (MHGU / MH4U para Android)
+- **4**: el panel web, para ver y manejar todo desde el navegador
 
 Ahora toca esperar. No cierres Termux ni apagues la pantalla. Los juegos de DS son lo que más tarda (unos 15
 a 30 minutos). Al terminar dice **¡Listo!**, o qué falló si algo salió mal.
@@ -73,6 +78,7 @@ En Termux, escribe:
 | DS | `encender wfc` | `apagar wfc` |
 | PSP | `encender ppsspp` | `apagar ppsspp` |
 | Monster Hunter | `encender mh` | `apagar mh` |
+| Panel web | `encender panel` | `apagar panel` |
 
 Cada servidor encendido ocupa su ventana de Termux: déjala abierta. Para escribir otra cosa, abre otra
 ventana deslizando desde el borde izquierdo y pulsando **NEW SESSION**.
@@ -82,6 +88,11 @@ ventana deslizando desde el borde izquierdo y pulsando **NEW SESSION**.
 [Botones en la pantalla de inicio](#botones-en-la-pantalla-de-inicio).
 
 Para que Android no apague Termux, ve a *Ajustes → Apps → Termux → Batería* y elige **Sin restricciones**.
+
+**Con el panel web** no hace falta tocar Termux para lo de cada día: enciéndelo una vez con `encender panel` y
+abre en el navegador `http://<IP de ZeroTier del celular servidor>:8000` (la dirección exacta y el PIN salen al
+encenderlo, y también con `estado`). Desde ahí se encienden y apagan los servidores. Ver el panel no pide nada;
+encender, apagar y ver los registros piden el PIN, que el navegador recuerda.
 
 ### 6. Tus amigos
 
@@ -113,11 +124,12 @@ Lo que sigue es para quien quiera saber cómo funciona por dentro o instalar las
 `taro.sh` actualiza Termux, instala git, descarga TARO.net en `~/TARO.net` (o lo actualiza) y abre
 `instalar-taro.sh`, el menú. Este ejecuta el instalador de cada servidor elegido, instala los comandos y los
 atajos del widget y termina con un resumen; los mensajes técnicos van a `~/taro-registro.txt`. Sin menú:
-`bash ~/TARO.net/instalar-taro.sh wfc ppsspp` (`wfc`, `ppsspp`, `mh`). Hay que ejecutarlo **dentro de la app
+`bash ~/TARO.net/instalar-taro.sh wfc ppsspp` (`wfc`, `ppsspp`, `mh`, `panel`). Hay que ejecutarlo **dentro de la app
 de Termux**: lanzado desde fuera (por ejemplo con `adb run-as`), PostgreSQL y Go se quedan colgados.
 
 Los instaladores descargan el código de WFC y PPSSPP de sus repositorios oficiales y lo compilan en el celular. El
-de Monster Hunter viene incluido en `mh-server/` (ver Licencias). Ningún programa ya compilado viene incluido.
+de Monster Hunter viene incluido en `mh-server/` (ver Licencias), y el del panel en `panel/`. Ningún programa ya
+compilado viene incluido.
 
 Abajo está lo que hace cada instalador, por si prefieres ejecutarlos por separado (desde la carpeta de inicio,
 con los `iniciar*.sh` ahí).
@@ -176,7 +188,8 @@ y MHGURecomp. Otros ports de Monster Hunter con su propio sistema de red necesit
 1. Elige *Monster Hunter* en el menú, o ejecuta `bash instalar-mh.sh`. Instala Go y compila el servidor sin cgo
    (el enlazador de C de Termux falla con él). Para compilar otra versión del código:
    `bash instalar-mh.sh <carpeta con main.go y go.mod>`.
-2. Se enciende con `bash iniciar-mh.sh`. Usa el puerto 39510 (TCP y UDP).
+2. Se enciende con `bash iniciar-mh.sh`. Usa el puerto 39510 (TCP y UDP), y el 39511 solo dentro del celular,
+   para la página de estado que lee el panel.
 3. En el juego, cada jugador pone la IP de ZeroTier del celular servidor en *Ajustes → Red → Hub server*.
 
 ### Encender y apagar
@@ -189,15 +202,38 @@ cualquier ventana de Termux:
 | Comando | Qué hace |
 |---|---|
 | `servidores` | muestra la lista de comandos |
-| `estado` | qué servidores están encendidos, jugadores en PPSSPP y las IP del celular (ZeroTier y Wi-Fi) |
-| `encender wfc` / `mh` / `ppsspp` | enciende ese servidor en la ventana actual |
-| `apagar wfc` / `mh` / `ppsspp` | lo apaga |
+| `estado` | qué servidores están encendidos, jugadores en PPSSPP, las IP del celular (ZeroTier y Wi-Fi) y la dirección y el PIN del panel |
+| `encender wfc` / `mh` / `ppsspp` / `panel` | enciende ese servidor (o el panel) en la ventana actual |
+| `apagar wfc` / `mh` / `ppsspp` / `panel` | lo apaga |
 
 `encender` ocupa la ventana: abre otra para seguir usando Termux (desliza desde el borde izquierdo y pulsa
 *NEW SESSION*). `apagar` usa los atajos de abajo, así que tienen que estar instalados.
 
 `estado` usa un pequeño programa, `mis-ips`, que el instalador compila: dentro de Termux, Android no deja que
 `ifconfig` vea las interfaces de red.
+
+#### Panel web
+
+```
+bash instalar-panel.sh
+```
+
+Instala Go y compila `panel/` (un solo programa, con la página dentro) en `~/taro-panel`. Se enciende con
+`encender panel` o `bash iniciar-panel.sh`, y atiende en el puerto **8000** de todas las redes del celular
+(ZeroTier y Wi-Fi). Muestra:
+
+- la memoria, la carga del procesador y el tiempo encendido del celular; la batería solo si está instalada la app
+  [Termux:API](https://github.com/termux/termux-api/releases/latest) (y el paquete `termux-api`);
+- cada servidor: encendido o apagado, memoria que usa (sumando la que Android le comprimió), tiempo encendido,
+  jugadores y salas. WFC los da su propia API (`/api/stats` y `/api/groups`), PPSSPP su `data.json` y Monster
+  Hunter una página de estado añadida por TARO.net (`mh-server/estado.go`);
+- en WFC y PPSSPP, quién está en cada sala.
+
+Encender, apagar y ver el registro piden el PIN de `~/.taro/panel-pin` (6 cifras al azar, creadas al encenderlo
+la primera vez; para cambiarlo, edita ese archivo y reinicia el panel). Tras 5 PIN incorrectos seguidos, esa
+dirección espera 10 minutos. Los servidores encendidos desde el panel siguen funcionando aunque se apague el
+panel, y escriben su registro en `~/.taro/<servidor>.log`; se encienden con los mismos `iniciar*.sh` y se apagan
+con los mismos atajos que los comandos.
 
 #### Botones en la pantalla de inicio
 
@@ -207,8 +243,8 @@ El instalador ya deja los botones preparados (en `~/.shortcuts/`). Solo falta:
    Termux (el `.apk` de *Assets*).
 2. Mantener el dedo en un hueco de la pantalla de inicio → *Widgets* → **Termux:Widget**, y ponerlo.
 
-Hay un botón para encender y otro para apagar cada servidor. Mientras algún servidor esté encendido, Termux mantiene un bloqueo para que el celular no lo duerma; se
-suelta al apagar el último.
+Hay un botón para encender y otro para apagar cada servidor y el panel. Mientras algún servidor o el panel estén
+encendidos, Termux mantiene un bloqueo para que el celular no lo duerma; se suelta al apagar el último.
 
 ### Cosas a tener en cuenta
 
@@ -217,12 +253,14 @@ suelta al apagar el último.
 - **Android 12 y posteriores pueden cerrar procesos de Termux** en segundo plano cuando hay muchos. Con los tres
   servidores encendidos son varios (WFC con PostgreSQL, MH, PPSSPP). Si un servidor se apaga solo, revisa la
   optimización de batería o enciende menos a la vez.
+- **El panel lo puede abrir cualquiera de tu red ZeroTier o de tu Wi-Fi.** Ver no pide nada (incluye los nombres
+  de los jugadores conectados); encender y apagar sí piden el PIN. No compartas el PIN fuera del grupo.
 - Si al compilar falla el enlazado con `undefined symbol: std::__ndk1::__hash_memory`, la biblioteca `libc++` está
   más vieja que clang: `instalar-ppsspp.sh` ya la actualiza, o hazlo con `pkg install libc++`.
 
 ## Licencias
 
-Los scripts de TARO.net (instaladores, comandos y atajos) tienen **licencia MIT** (ver `LICENSE`): cualquiera
+Los scripts de TARO.net (instaladores, comandos y atajos) y el panel web tienen **licencia MIT** (ver `LICENSE`): cualquiera
 puede usarlos, copiarlos y modificarlos, manteniendo el aviso de copyright.
 
 Cada servidor conserva su propia licencia y sus autores:
@@ -231,7 +269,7 @@ Cada servidor conserva su propia licencia y sus autores:
 |---|---|---|---|
 | [WiiLink WFC](https://github.com/WiiLink24/wfc-server) | WiiLink24 | AGPL-3.0 | No: el instalador lo descarga de su repositorio y lo compila sin cambios |
 | [aemu_postoffice](https://github.com/Kethen/aemu_postoffice) | Kethen | GPL-3.0 | No: el instalador lo descarga y lo compila, corrigiendo una línea que clang no acepta |
-| Hub server de Monster Hunter | Rokk ([MHGURecomp](https://github.com/morerokk/MHGURecomp)), vía [MHGU for Android](https://github.com/khorne-hub/gu-native) 0.1.6 | MIT | Sí, en `mh-server/`, sin cambios y con su `LICENSE` (ver `mh-server/ORIGEN.md`) |
+| Hub server de Monster Hunter | Rokk ([MHGURecomp](https://github.com/morerokk/MHGURecomp)), vía [MHGU for Android](https://github.com/khorne-hub/gu-native) 0.1.6 | MIT | Sí, en `mh-server/`, con su `LICENSE`; TARO.net solo le añade una página de estado para el panel (ver `mh-server/ORIGEN.md`) |
 
 - Las versiones 0.1.7 y posteriores de MHGU for Android tienen otra licencia que no permite redistribuirlas, y
   no se usan aquí.

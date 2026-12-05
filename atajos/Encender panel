@@ -1,0 +1,14 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Atajo de Termux:Widget: enciende el panel web de TARO.net en esta ventana de Termux
+if pgrep -f "taro-panel -addr" > /dev/null; then
+    echo "El panel ya está encendido."
+    echo "Esta ventana se cerrará en 5 segundos."
+    sleep 5
+    exit 0
+fi
+
+bash "$HOME/iniciar-panel.sh"
+
+echo ""
+echo "El panel se detuvo. Pulsa Enter para cerrar esta ventana."
+read -r

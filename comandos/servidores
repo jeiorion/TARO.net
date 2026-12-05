@@ -9,10 +9,14 @@ COMANDOS DE LOS SERVIDORES
   encender wfc      servidor WFC (melonDS N)
   encender mh       Monster Hunter
   encender ppsspp   PPSSPP
+  encender panel    panel web (para ver y
+                    manejar todo desde el
+                    navegador)
 
   apagar wfc
   apagar mh
   apagar ppsspp
+  apagar panel
 
   servidores        muestra esta ayuda
 

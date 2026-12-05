@@ -14,8 +14,9 @@ mostrar "WFC" "^./wwfc" "8080, 29900..."
 mostrar "Monster Hunter" "mhgurecomp-hubserver -addr" "39510"
 mostrar "PPSSPP" "^./aemu_postoffice" "27312, 27313"
 if pgrep -f "^./aemu_postoffice" > /dev/null; then
-    online=$(curl -s -m 3 http://127.0.0.1:8888/ | grep -o "[0-9]* online" | head -1)
-    [ -n "$online" ] && printf "  %-15s jugadores: %s\n" "" "${online% online}"
+    # Un "pdp_ports" por jugador conectado (la página principal no sirve: la rellena JavaScript)
+    datos=$(curl -s -m 3 http://127.0.0.1:8888/data.json)
+    [ -n "$datos" ] && printf "  %-15s jugadores: %s\n" "" "$(printf "%s" "$datos" | grep -o '"pdp_ports"' | wc -l)"
 fi
 
 # ifconfig no funciona dentro de Termux (Android lo bloquea); mis-ips usa getifaddrs
@@ -27,3 +28,14 @@ echo "IP DEL TELÉFONO"
 echo "  ZeroTier: ${zt:-NO CONECTADO}"
 [ -z "$zt" ] && echo "            (abre ZeroTier y actívalo)"
 echo "  Wi-Fi:    ${wifi:-sin Wi-Fi}"
+
+echo ""
+echo "PANEL WEB"
+if pgrep -f "taro-panel -addr" > /dev/null; then
+    echo "  ENCENDIDO: http://${zt:-${wifi:-<IP>}}:8000"
+    [ -s "$HOME/.taro/panel-pin" ] && echo "  PIN:       $(cat "$HOME/.taro/panel-pin")"
+elif [ -x "$HOME/taro-panel/taro-panel" ]; then
+    echo "  apagado (enciéndelo con: encender panel)"
+else
+    echo "  no instalado"
+fi

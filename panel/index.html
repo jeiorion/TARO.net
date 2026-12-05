@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>TARO.net · Panel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2322c55e'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='16' font-weight='700' text-anchor='middle' fill='%23052e16'%3ET%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --fondo: #0d1117; --tarjeta: #161b22; --borde: #262d36; --texto: #e6edf3; --suave: #8b949e;
+    --verde: #22c55e; --verde-fondo: rgba(34,197,94,.13); --rojo: #f87171; --rojo-fondo: rgba(248,113,113,.12);
+    --ambar: #fbbf24; --ambar-fondo: rgba(251,191,36,.13); --azul: #60a5fa; --barra: #222a33;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --fondo: #f5f6f8; --tarjeta: #ffffff; --borde: #e3e6ea; --texto: #16191d; --suave: #5f6873;
+      --verde: #16a34a; --verde-fondo: rgba(22,163,74,.11); --rojo: #dc2626; --rojo-fondo: rgba(220,38,38,.09);
+      --ambar: #b45309; --ambar-fondo: rgba(217,119,6,.12); --azul: #2563eb; --barra: #e9ecef;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fondo); color: var(--texto);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .logo {
+    width: 40px; height: 40px; border-radius: 10px; background: var(--verde); color: #052e16;
+    display: grid; place-items: center; font-weight: 800; font-size: 20px; flex: none;
+  }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+  header p { margin: 0; color: var(--suave); font-size: 13px; }
+  .vivo { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--suave); font-size: 13px; }
+  .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 0 3px var(--verde-fondo); }
+  .vivo.caido .punto { background: var(--rojo); box-shadow: 0 0 0 3px var(--rojo-fondo); }
+  .boton-pin {
+    background: none; border: 1px solid var(--borde); color: var(--suave); border-radius: 8px;
+    padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .boton-pin:hover { color: var(--texto); }
+
+  .aviso {
+    background: var(--rojo-fondo); color: var(--rojo); border-radius: 10px; padding: 10px 14px;
+    margin-bottom: 16px; font-size: 14px; display: none;
+  }
+  .aviso.visible { display: block; }
+
+  .sistema { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .dato { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 14px 16px; }
+  .dato .etiqueta { color: var(--suave); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .dato .valor { font-size: 22px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .dato .valor small { font-size: 13px; font-weight: 500; color: var(--suave); }
+  .dato .pie { color: var(--suave); font-size: 13px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .barra { height: 6px; background: var(--barra); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .barra > div { height: 100%; background: var(--verde); border-radius: 3px; transition: width .4s; }
+  .barra.media > div { background: var(--ambar); }
+  .barra.alta > div { background: var(--rojo); }
+  .ip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; font-weight: 600; }
+  .ip + .pie { margin-bottom: 6px; }
+  .copiar { cursor: pointer; border-bottom: 1px dashed var(--suave); }
+
+  h2 { font-size: 13px; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 10px; font-weight: 600; }
+  .servidores { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .servidor {
+    background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 16px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .servidor.apagado .metricas { opacity: .45; }
+  .cabeza { display: flex; align-items: flex-start; gap: 10px; }
+  .cabeza h3 { margin: 0; font-size: 17px; }
+  .cabeza .detalle { color: var(--suave); font-size: 13px; }
+  .estado {
+    margin-left: auto; flex: none; font-size: 12px; font-weight: 650; padding: 3px 10px; border-radius: 999px;
+    background: var(--barra); color: var(--suave);
+  }
+  .estado.si { background: var(--verde-fondo); color: var(--verde); }
+  .estado.espera { background: var(--ambar-fondo); color: var(--ambar); }
+  .metricas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .metrica .numero { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .metrica .nombre { color: var(--suave); font-size: 12px; }
+  .nota { font-size: 13px; color: var(--ambar); }
+  .salas { border-top: 1px solid var(--borde); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .sala .titulo { font-size: 13px; color: var(--suave); }
+  .sala .titulo b { color: var(--texto); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .chip { background: var(--barra); border-radius: 6px; padding: 2px 8px; font-size: 13px; }
+  .vacio { color: var(--suave); font-size: 13px; }
+  .acciones { display: flex; gap: 8px; margin-top: auto; }
+  .acciones button {
+    flex: 1; font: inherit; font-weight: 600; font-size: 14px; border-radius: 9px; padding: 9px 12px; cursor: pointer;
+    border: 1px solid var(--borde); background: transparent; color: var(--texto);
+  }
+  .acciones button.encender { background: var(--verde); border-color: var(--verde); color: #052e16; }
+  .acciones button.apagar { color: var(--rojo); border-color: var(--rojo-fondo); background: var(--rojo-fondo); }
+  .acciones button.secundario { flex: 0 0 auto; color: var(--suave); }
+  .acciones button:disabled { opacity: .5; cursor: default; }
+  .no-instalado { color: var(--suave); font-size: 13px; }
+  .no-instalado code { font-size: 12px; background: var(--barra); padding: 1px 5px; border-radius: 4px; }
+
+  footer { color: var(--suave); font-size: 12px; text-align: center; margin-top: 32px; }
+
+  dialog {
+    border: 1px solid var(--borde); border-radius: 14px; background: var(--tarjeta); color: var(--texto);
+    padding: 20px; width: min(92vw, 360px);
+  }
+  dialog.ancho { width: min(94vw, 760px); }
+  dialog::backdrop { background: rgba(0,0,0,.55); }
+  dialog h3 { margin: 0 0 6px; }
+  dialog p { margin: 0 0 14px; color: var(--suave); font-size: 14px; }
+  dialog input {
+    width: 100%; font: inherit; font-size: 22px; letter-spacing: .3em; text-align: center; padding: 10px;
+    border-radius: 10px; border: 1px solid var(--borde); background: var(--fondo); color: var(--texto);
+  }
+  dialog .error { color: var(--rojo); font-size: 13px; min-height: 20px; margin-top: 6px; }
+  dialog .botones { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+  dialog .botones button {
+    font: inherit; font-weight: 600; border-radius: 9px; padding: 8px 14px; cursor: pointer;
+    border: 1px solid var(--borde); background: transparent; color: var(--texto);
+  }
+  dialog .botones button.principal { background: var(--verde); border-color: var(--verde); color: #052e16; }
+  pre.registro {
+    background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 12px; margin: 0;
+    max-height: 60vh; overflow: auto; font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+
+  .mensaje {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(20px); opacity: 0;
+    background: var(--texto); color: var(--fondo); padding: 10px 16px; border-radius: 10px; font-size: 14px;
+    transition: .25s; pointer-events: none; max-width: 90vw;
+  }
+  .mensaje.visible { opacity: 1; transform: translateX(-50%); }
+
+  @media (max-width: 520px) {
+    main { padding-top: 14px; }
+    .sistema { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .dato { padding: 12px; }
+    .dato .valor { font-size: 19px; }
+    .dato.ips { grid-column: 1 / -1; }
+    /* Si el último dato antes de las IP queda solo en su fila, que la ocupe entera */
+    .sistema .dato:nth-last-child(2):nth-child(odd) { grid-column: 1 / -1; }
+    .vivo span { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">T</div>
+    <div>
+      <h1>TARO.net</h1>
+      <p>Servidor de bolsillo</p>
+    </div>
+    <div class="vivo" id="vivo"><div class="punto"></div><span id="hora">Conectando…</span></div>
+    <button class="boton-pin" id="boton-pin" type="button">PIN</button>
+  </header>
+
+  <div class="aviso" id="aviso">No hay conexión con el teléfono. ¿Sigue encendido el panel y conectado ZeroTier?</div>
+
+  <section class="sistema" id="sistema"></section>
+
+  <h2>Servidores</h2>
+  <section class="servidores" id="servidores"></section>
+
+  <footer>Se actualiza solo cada 3 segundos · Encender y apagar piden el PIN que muestra el teléfono</footer>
+</main>
+
+<dialog id="dialogo-pin">
+  <form method="dialog" id="form-pin">
+    <h3>PIN del panel</h3>
+    <p>Lo muestra el teléfono al encender el panel, y también el comando <b>estado</b>.</p>
+    <input id="campo-pin" inputmode="numeric" autocomplete="off" maxlength="12" required>
+    <div class="error" id="error-pin"></div>
+    <div class="botones">
+      <button type="button" id="cancelar-pin">Cancelar</button>
+      <button class="principal" type="submit">Entrar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dialogo-registro" class="ancho">
+  <h3 id="titulo-registro">Registro</h3>
+  <p>Las últimas líneas que escribió el servidor.</p>
+  <pre class="registro" id="texto-registro"></pre>
+  <div class="botones"><button type="button" id="cerrar-registro">Cerrar</button></div>
+</dialog>
+
+<div class="mensaje" id="mensaje"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let ultimo = null;
+let pin = localStorage.getItem("taro-pin") || "";
+let pendiente = null; // acción que espera el PIN
+const ocupados = new Set();
+
+// Crea elementos sin innerHTML: los nombres de jugadores y salas vienen de fuera
+function el(tag, props, ...hijos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const h of hijos.flat()) if (h != null && h !== false) e.append(h.nodeType ? h : String(h));
+  return e;
+}
+
+const mb = (b) => b >= 1 << 30 ? (b / (1 << 30)).toFixed(1) + " GB" : Math.round(b / (1 << 20)) + " MB";
+function duracion(s) {
+  s = Math.floor(s);
+  if (s < 60) return s + " s";
+  const m = Math.floor(s / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
+  if (d > 0) return d + " d " + (h % 24) + " h";
+  if (h > 0) return h + " h " + (m % 60) + " min";
+  return m + " min";
+}
+
+// Versión corta para las tarjetas, donde el espacio es poco
+function duracionCorta(s) {
+  if (s < 3600) return Math.max(1, Math.floor(s / 60)) + " min";
+  if (s < 86400) return Math.floor(s / 3600) + " h";
+  return Math.floor(s / 86400) + " d";
+}
+
+function avisar(texto) {
+  const m = $("mensaje");
+  m.textContent = texto;
+  m.classList.add("visible");
+  clearTimeout(avisar.t);
+  avisar.t = setTimeout(() => m.classList.remove("visible"), 3500);
+}
+
+// barra: de 0 a 1. Normalmente más lleno es peor (memoria, procesador); con invertir, al revés (batería)
+function dato(etiqueta, valor, pie, barra, invertir) {
+  const nivel = barra == null ? 0 : invertir ? 1 - barra : barra;
+  return el("div", { class: "dato" },
+    el("div", { class: "etiqueta" }, etiqueta),
+    el("div", { class: "valor" }, valor),
+    pie ? el("div", { class: "pie" }, pie) : null,
+    barra != null ? el("div", { class: "barra" + (nivel > .8 ? " alta" : nivel > .6 ? " media" : "") },
+      el("div", { style: "width:" + Math.round(Math.min(barra, 1) * 100) + "%" })) : null);
+}
+
+function copiable(texto) {
+  return el("span", { class: "copiar", title: "Copiar", onclick: () => {
+    navigator.clipboard?.writeText(texto).then(() => avisar("Copiado: " + texto), () => {});
+  } }, texto);
+}
+
+function pintarSistema(s) {
+  const caja = $("sistema");
+  const hijos = [];
+  if (s.mem_total) {
+    const usada = s.mem_total - s.mem_disponible;
+    hijos.push(dato("Memoria", [mb(usada), " ", el("small", {}, "de " + mb(s.mem_total))],
+      mb(s.mem_disponible) + " libres", usada / s.mem_total));
+  }
+  if (s.carga != null) {
+    const rel = s.nucleos ? s.carga / s.nucleos : null;
+    hijos.push(dato("Procesador", [s.carga.toFixed(2), " ", el("small", {}, "de carga")],
+      s.nucleos ? s.nucleos + " núcleos" : "carga media de 1 minuto", rel));
+  }
+  if (s.bateria) {
+    const b = s.bateria;
+    hijos.push(dato("Batería", [b.porcentaje + "%", " ", el("small", {}, b.cargando ? "cargando" : "sin cargar")],
+      b.temperatura ? b.temperatura.toFixed(1) + " °C" : null, b.porcentaje / 100, true));
+  }
+  hijos.push(dato("Teléfono encendido", duracion(s.encendido), null));
+  const ips = el("div", { class: "dato ips" }, el("div", { class: "etiqueta" }, "Para tus amigos"));
+  if (s.ip_zerotier) {
+    ips.append(el("div", { class: "ip" }, copiable(s.ip_zerotier)), el("div", { class: "pie" }, "IP de ZeroTier"));
+  } else {
+    ips.append(el("div", { class: "pie", style: "color:var(--ambar)" }, "ZeroTier no está conectado"));
+  }
+  if (s.ip_wifi) ips.append(el("div", { class: "pie" }, "Wi-Fi: " + s.ip_wifi));
+  hijos.push(ips);
+  caja.replaceChildren(...hijos);
+}
+
+function metrica(numero, nombre) {
+  return el("div", { class: "metrica" },
+    el("div", { class: "numero" }, numero == null ? "–" : numero),
+    el("div", { class: "nombre" }, nombre));
+}
+
+function pintarServidor(sv) {
+  const trabajando = sv.trabajando || ocupados.has(sv.id);
+  const estado = !sv.instalado ? ["No instalado", ""] : trabajando ? ["Un momento…", "espera"]
+    : sv.encendido ? ["Encendido", "si"] : ["Apagado", ""];
+  const tarjeta = el("article", { class: "servidor" + (sv.encendido ? "" : " apagado") },
+    el("div", { class: "cabeza" },
+      el("div", {}, el("h3", {}, sv.nombre), el("div", { class: "detalle" }, sv.detalle + " · puertos " + sv.puertos)),
+      el("span", { class: "estado " + estado[1] }, estado[0])));
+
+  if (!sv.instalado) {
+    tarjeta.append(el("div", { class: "no-instalado" },
+      "Para instalarlo, en Termux escribe ", el("code", {}, "bash ~/TARO.net/instalar-taro.sh")));
+    return tarjeta;
+  }
+
+  tarjeta.append(el("div", { class: "metricas" },
+    metrica(sv.encendido ? sv.jugadores : null, "Jugadores"),
+    metrica(sv.encendido ? sv.salas : null, "Salas"),
+    metrica(sv.encendido ? mb(sv.memoria) : null, "Memoria"),
+    metrica(sv.encendido && sv.tiempo ? duracionCorta(sv.tiempo) : null, "Encendido")));
+
+  if (sv.encendido && sv.nota) tarjeta.append(el("div", { class: "nota" }, sv.nota));
+
+  if (sv.encendido && sv.id !== "mh") {
+    const salas = el("div", { class: "salas" });
+    if (!sv.lista.length) salas.append(el("div", { class: "vacio" }, "Nadie jugando ahora mismo"));
+    for (const sala of sv.lista.slice(0, 12)) {
+      salas.append(el("div", { class: "sala" },
+        el("div", { class: "titulo" }, el("b", {}, sala.juego || "Juego"), sala.nombre ? " · sala " + sala.nombre : ""),
+        el("div", { class: "chips" }, sala.jugadores.length
+          ? sala.jugadores.map((j) => el("span", { class: "chip" }, j))
+          : el("span", { class: "vacio" }, "sin jugadores"))));
+    }
+    if (sv.lista.length > 12) salas.append(el("div", { class: "vacio" }, "y " + (sv.lista.length - 12) + " salas más"));
+    tarjeta.append(salas);
+  }
+
+  const acciones = el("div", { class: "acciones" });
+  if (sv.encendido) {
+    acciones.append(el("button", { class: "apagar", disabled: trabajando, onclick: () => accion(sv, "apagar") }, "Apagar"));
+  } else {
+    acciones.append(el("button", { class: "encender", disabled: trabajando, onclick: () => accion(sv, "encender") }, "Encender"));
+  }
+  if (sv.registro) {
+    acciones.append(el("button", { class: "secundario", onclick: () => verRegistro(sv) }, "Registro"));
+  }
+  tarjeta.append(acciones);
+  return tarjeta;
+}
+
+function pintar(e) {
+  pintarSistema(e.sistema);
+  $("servidores").replaceChildren(...e.servidores.map(pintarServidor));
+  const encendidos = e.servidores.filter((s) => s.encendido).length;
+  document.title = "TARO.net · " + encendidos + (encendidos === 1 ? " servidor encendido" : " servidores encendidos");
+}
+
+async function actualizar() {
+  try {
+    const r = await fetch("/api/estado", { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    ultimo = await r.json();
+    pintar(ultimo);
+    $("vivo").classList.remove("caido");
+    $("aviso").classList.remove("visible");
+    $("hora").textContent = "En vivo · " + new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  } catch {
+    $("vivo").classList.add("caido");
+    $("aviso").classList.add("visible");
+    $("hora").textContent = "Sin conexión";
+  }
+}
+
+async function post(ruta, cuerpo) {
+  const r = await fetch(ruta, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pin, ...cuerpo }) });
+  let datos = {};
+  try { datos = await r.json(); } catch {}
+  return { ok: r.ok, codigo: r.status, datos };
+}
+
+function pedirPIN(despues) {
+  pendiente = despues;
+  $("campo-pin").value = "";
+  $("error-pin").textContent = "";
+  $("dialogo-pin").showModal();
+  $("campo-pin").focus();
+}
+
+$("form-pin").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  pin = $("campo-pin").value.trim();
+  const r = await post("/api/entrar", {});
+  if (!r.ok) {
+    $("error-pin").textContent = r.datos.mensaje || "No se pudo comprobar";
+    return;
+  }
+  localStorage.setItem("taro-pin", pin);
+  $("dialogo-pin").close();
+  actualizarBotonPIN();
+  const sigue = pendiente;
+  pendiente = null;
+  if (sigue) sigue();
+});
+$("cancelar-pin").addEventListener("click", () => { pendiente = null; $("dialogo-pin").close(); });
+$("boton-pin").addEventListener("click", () => {
+  if (pin) {
+    pin = "";
+    localStorage.removeItem("taro-pin");
+    actualizarBotonPIN();
+    avisar("PIN olvidado en este navegador");
+  } else pedirPIN(null);
+});
+function actualizarBotonPIN() { $("boton-pin").textContent = pin ? "Salir" : "PIN"; }
+
+async function accion(sv, que) {
+  if (!pin) return pedirPIN(() => accion(sv, que));
+  if (que === "apagar" && sv.jugadores > 0 &&
+      !confirm(sv.nombre + " tiene " + sv.jugadores + " jugador(es) conectados. ¿Apagarlo de todos modos?")) return;
+  ocupados.add(sv.id);
+  if (ultimo) pintar(ultimo);
+  avisar(que === "encender" ? "Encendiendo " + sv.nombre + "…" : "Apagando " + sv.nombre + "…");
+  try {
+    const r = await post("/api/accion", { servidor: sv.id, accion: que });
+    if (r.codigo === 401) {
+      pin = ""; localStorage.removeItem("taro-pin"); actualizarBotonPIN();
+      ocupados.delete(sv.id);
+      return pedirPIN(() => accion(sv, que));
+    }
+    avisar(r.datos.mensaje || (r.ok ? "Hecho" : "Algo falló"));
+  } catch {
+    avisar("Sin conexión con el teléfono");
+  } finally {
+    ocupados.delete(sv.id);
+    actualizar();
+  }
+}
+
+async function verRegistro(sv) {
+  if (!pin) return pedirPIN(() => verRegistro(sv));
+  const r = await post("/api/registro", { servidor: sv.id });
+  if (r.codigo === 401) {
+    pin = ""; localStorage.removeItem("taro-pin"); actualizarBotonPIN();
+    return pedirPIN(() => verRegistro(sv));
+  }
+  if (!r.ok) return avisar(r.datos.mensaje || "No se pudo leer");
+  $("titulo-registro").textContent = "Registro · " + sv.nombre;
+  $("texto-registro").textContent = r.datos.registro || "(vacío)";
+  $("dialogo-registro").showModal();
+  const pre = $("texto-registro");
+  pre.scrollTop = pre.scrollHeight;
+}
+$("cerrar-registro").addEventListener("click", () => $("dialogo-registro").close());
+
+actualizarBotonPIN();
+actualizar();
+setInterval(() => { if (!document.hidden) actualizar(); }, 3000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) actualizar(); });
+</script>
+</body>
+</html>

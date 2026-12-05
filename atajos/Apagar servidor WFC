@@ -13,8 +13,9 @@ if pgrep -f "^./wwfc" > /dev/null; then
 fi
 
 pg_ctl -D "$PREFIX/var/lib/postgresql" stop > /dev/null 2>&1
-# El bloqueo de batería se mantiene mientras otro servidor siga encendido
-pgrep -f "mhgurecomp-hubserver -addr" > /dev/null || pgrep -f "^./aemu_postoffice" > /dev/null || termux-wake-unlock 2> /dev/null
+# El bloqueo de batería se mantiene mientras otro servidor o el panel sigan encendidos
+pgrep -f "mhgurecomp-hubserver -addr" > /dev/null || pgrep -f "^./aemu_postoffice" > /dev/null || \
+    pgrep -f "taro-panel -addr" > /dev/null || termux-wake-unlock 2> /dev/null
 
 echo "Servidor WFC apagado."
 # Desde el comando "apagar" no hace falta la pausa
