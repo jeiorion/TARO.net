@@ -237,10 +237,11 @@ if [ -n "$zt" ]; then
     echo "La IP que tus amigos tienen que poner:"
     echo "   $zt"
 else
-    echo "Falta ZeroTier: instálalo en este celular,"
-    echo "únete a la red de tu grupo y luego escribe"
-    echo "estado  para ver la IP que tus amigos"
-    echo "tienen que poner."
+    echo "Aún no veo ZeroTier conectado. Si no lo"
+    echo "tienes, instálalo y únete a la red de tu"
+    echo "grupo; si ya lo tienes, ábrelo y activa la"
+    echo "red. Luego escribe  estado  para ver la IP"
+    echo "que tus amigos tienen que poner."
 fi
 echo ""
 if pgrep -f "taro-panel -addr" > /dev/null; then

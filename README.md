@@ -30,6 +30,9 @@ hay y en qué salas, y puedes encenderlos o apagarlos (con un PIN).
 
 ## Instalarlo, paso a paso
 
+> **¿Nunca has usado Termux? [Lee esto primero](SI-NUNCA-HAS-USADO-TERMUX-LEE-ESTO.md)**: una guía con
+> capturas de cada pantalla y qué hacer si algo se traba.
+
 Hazlo en el celular que va a ser el servidor (puede ser uno viejo que ya no uses). Déjalo cargando y conectado
 al Wi-Fi mientras tanto.
 
@@ -48,8 +51,10 @@ Abre Termux, espera a que termine de prepararse la primera vez, y pega este coma
 pantalla negra y pulsa **Paste** / **Pegar**). Luego pulsa Enter:
 
 ```
-pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/jeiorion/TARO.net/main/taro.sh | bash
+apt update && yes | apt full-upgrade -y && curl -fsSL https://raw.githubusercontent.com/jeiorion/TARO.net/main/taro.sh | bash
 ```
+
+Primero actualiza Termux (unos minutos, con mucho texto en inglés: es normal).
 
 ### 3. Elige qué quieres
 
