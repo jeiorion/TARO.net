@@ -18,6 +18,7 @@ if pgrep -f "^./aemu_postoffice" > /dev/null; then
     datos=$(curl -s -m 3 http://127.0.0.1:8888/data.json)
     [ -n "$datos" ] && printf "  %-15s jugadores: %s\n" "" "$(printf "%s" "$datos" | grep -o '"pdp_ports"' | wc -l)"
 fi
+[ -f "$HOME/minecraft/paper.jar" ] && mostrar "Minecraft" "jar paper.jar --nogui" "19132 (Bedrock), 25565"
 
 # ifconfig no funciona dentro de Termux (Android lo bloquea); mis-ips usa getifaddrs
 ips=$(mis-ips 2> /dev/null)

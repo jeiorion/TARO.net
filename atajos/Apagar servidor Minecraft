@@ -1,0 +1,23 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Atajo de Termux:Widget: apaga el servidor de Minecraft (guarda el mundo antes de cerrarse)
+echo "Apagando el servidor de Minecraft (guardando el mundo)..."
+
+if pgrep -f "jar paper.jar --nogui" > /dev/null; then
+    # SIGTERM: Java lo atiende siempre (Ctrl+C puede llegar ignorado si se encendió en segundo plano) y el
+    # servidor guarda el mundo antes de cerrarse; puede tardar
+    pkill -TERM -f "jar paper.jar --nogui"
+    for i in $(seq 1 60); do
+        pgrep -f "jar paper.jar --nogui" > /dev/null || break
+        sleep 1
+    done
+    pkill -KILL -f "jar paper.jar --nogui" 2> /dev/null
+fi
+
+# El bloqueo de batería se mantiene mientras otro servidor o el panel sigan encendidos
+pgrep -f "^./wwfc" > /dev/null || pgrep -f "mhgurecomp-hubserver -addr" > /dev/null || \
+    pgrep -f "^./aemu_postoffice" > /dev/null || pgrep -f "taro-panel -addr" > /dev/null || \
+    termux-wake-unlock 2> /dev/null
+
+echo "Servidor de Minecraft apagado."
+# Desde el comando "apagar" no hace falta la pausa
+[ -n "$SIN_PAUSA" ] || { echo "Esta ventana se cerrará en 3 segundos."; sleep 3; }

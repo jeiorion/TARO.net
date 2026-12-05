@@ -1,7 +1,8 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # Instalador de TARO.net: elige qué servidores instalar. Ejecútalo dentro de la app de Termux:
 #   bash instalar-taro.sh              con menú
-#   bash instalar-taro.sh wfc ppsspp   sin menú (wfc, ppsspp, mh; "panel" solo para instalar únicamente el panel)
+#   bash instalar-taro.sh wfc ppsspp   sin menú (wfc, ppsspp, mh, minecraft; "panel" solo para instalar únicamente
+#                                      el panel). Con minecraft, TARO_EULA=si da por aceptado el EULA de Minecraft
 # Se puede repetir: actualiza y recompila lo elegido. Siempre instala también el panel web, los comandos y los
 # atajos del widget, y al terminar deja el panel encendido.
 # Los mensajes técnicos van a ~/taro-registro.txt; en pantalla solo se ve el avance.
@@ -22,6 +23,7 @@ instalado() { # nombre del servidor
         wfc)    [ -x "$HOME/wfc-server/wwfc" ] ;;
         ppsspp) [ -x "$HOME/aemu_postoffice/server_cpp/aemu_postoffice" ] ;;
         mh)     [ -x "$HOME/mhgu-hubserver/mhgurecomp-hubserver" ] ;;
+        minecraft) [ -f "$HOME/minecraft/paper.jar" ] ;;
         panel)  [ -x "$HOME/taro-panel/taro-panel" ] ;;
     esac
 }
@@ -31,8 +33,8 @@ elegidos=""
 if [ $# -gt 0 ]; then
     for s in "$@"; do
         case "$s" in
-            wfc|ppsspp|mh|panel) elegidos="$elegidos $s" ;;
-            *) echo "No conozco \"$s\". Usa: wfc, ppsspp, mh o panel"; exit 1 ;;
+            wfc|ppsspp|mh|minecraft|panel) elegidos="$elegidos $s" ;;
+            *) echo "No conozco \"$s\". Usa: wfc, ppsspp, mh, minecraft o panel"; exit 1 ;;
         esac
     done
 else
@@ -51,9 +53,12 @@ else
         echo "  3) Monster Hunter (MHGU / MH4U"
         echo "     para Android) $(marca mh)"
         echo ""
+        echo "  4) Minecraft (Bedrock, el de celular)"
+        echo "     Pide bastante memoria $(marca minecraft)"
+        echo ""
         echo "Escribe los números que quieras, separados"
         echo "por espacios, y pulsa Enter."
-        echo "Por ejemplo, para todo:  1 2 3"
+        echo "Por ejemplo, para todo:  1 2 3 4"
         echo ""
         echo "(El panel web, para ver y manejar todo"
         echo "desde el navegador, se instala siempre.)"
@@ -64,15 +69,38 @@ else
                 1) elegidos="$elegidos wfc" ;;
                 2) elegidos="$elegidos ppsspp" ;;
                 3) elegidos="$elegidos mh" ;;
+                4) elegidos="$elegidos minecraft" ;;
             esac
         done
         if [ -z "$elegidos" ]; then
             echo ""
-            echo "Escribe al menos un número (1, 2 o 3)."
+            echo "Escribe al menos un número (del 1 al 4)."
             sleep 2
         fi
     done
 fi
+
+# Minecraft pide aceptar su EULA: se pregunta ahora, antes de empezar (la instalación corre sin teclado)
+case " $elegidos " in
+    *" minecraft "*)
+        if [ "$TARO_EULA" != "si" ] && ! grep -q "^eula=true" "$HOME/minecraft/eula.txt" 2> /dev/null; then
+            echo ""
+            echo "Minecraft: para usar su servidor hay que"
+            echo "aceptar el EULA (la licencia) de Mojang:"
+            echo "   https://aka.ms/MinecraftEULA"
+            read -r -p "¿Lo aceptas? (s/n) " r
+            if [ "$r" = "s" ] || [ "$r" = "S" ]; then
+                TARO_EULA=si
+            else
+                echo "Entonces Minecraft no se instala."
+                sin_mc=""
+                for s in $elegidos; do [ "$s" = minecraft ] || sin_mc="$sin_mc $s"; done
+                elegidos="$sin_mc"
+                sleep 2
+            fi
+        fi ;;
+esac
+export TARO_EULA
 
 # El panel web va siempre, al final (después de los servidores)
 sin_panel=""
@@ -118,13 +146,14 @@ echo ""
 echo "Deja el celular cargando, con la pantalla"
 echo "encendida y Termux abierto hasta que"
 echo "termine. Los juegos de DS son lo que más"
-echo "tarda (unos 15-30 minutos)."
+echo "tarda (unos 15-30 minutos); Minecraft"
+echo "descarga unos 250 MB."
 echo ""
 : > "$REGISTRO"
 
 # Los atajos y los comandos buscan los scripts de arranque en la carpeta de inicio
 if [ "$AQUI" != "$HOME" ]; then
-    for f in iniciar.sh iniciar-ppsspp.sh iniciar-mh.sh iniciar-panel.sh; do
+    for f in iniciar.sh iniciar-ppsspp.sh iniciar-mh.sh iniciar-minecraft.sh iniciar-panel.sh; do
         poner "$AQUI/$f" "$HOME/$f"
     done
 fi
@@ -135,6 +164,7 @@ for s in $elegidos; do
         wfc)    nombre="Juegos de DS (WFC)";     script=instalar.sh ;;
         ppsspp) nombre="Juegos de PSP (PPSSPP)"; script=instalar-ppsspp.sh ;;
         mh)     nombre="Monster Hunter";         script=instalar-mh.sh ;;
+        minecraft) nombre="Minecraft";           script=instalar-minecraft.sh ;;
         panel)  nombre="Panel web";              script=instalar-panel.sh ;;
     esac
     paso "$nombre" bash "$AQUI/$script" || fallos="$fallos\n  - $nombre"
@@ -197,6 +227,7 @@ for s in $elegidos; do
         wfc)    echo "   encender wfc      (DS)" ;;
         ppsspp) echo "   encender ppsspp   (PSP)" ;;
         mh)     echo "   encender mh       (Monster Hunter)" ;;
+        minecraft) echo "   encender minecraft  (Minecraft)" ;;
     esac
 done
 echo "Para apagarlo: lo mismo con  apagar"

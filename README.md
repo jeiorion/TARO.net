@@ -19,8 +19,10 @@ TARO.net se hizo con asistencia de IA.
 | **WFC** ([WiiLink WFC](https://github.com/WiiLink24/wfc-server)) | El modo en línea Nintendo WFC de los juegos de DS | [melonDS N](https://github.com/jeiorion/melonDS-N/releases/latest) (ver abajo) |
 | **PPSSPP** ([aemu_postoffice](https://github.com/Kethen/aemu_postoffice)) | El multijugador ad hoc de PSP, con relay | PPSSPP 1.20 o superior, el normal |
 | **Monster Hunter** (hub server de MHGURecomp) | Los hubs de MHGU y MH4U para Android | MHGU/MH4U para Android y MHGURecomp |
+| **Minecraft** ([Paper](https://papermc.io) con [Geyser](https://geysermc.org) y Floodgate) | Un mundo compartido de Minecraft | Minecraft Bedrock (el de celular), con cuenta de Microsoft |
 
-Puedes instalar solo los que quieras. Todos usan muy pocos recursos y pueden estar encendidos a la vez.
+Puedes instalar solo los que quieras. Todos usan muy pocos recursos y pueden estar encendidos a la vez, salvo
+Minecraft, que pide bastante memoria (ver [Minecraft](#minecraft-bedrock)).
 
 Y para verlo todo de un vistazo, la instalación incluye un **panel web**: desde el navegador de cualquier celular
 o PC de tu red ZeroTier ves la memoria y la carga del celular servidor, qué servidores están encendidos, cuántos jugadores
@@ -51,11 +53,13 @@ pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/jeiorion/TAR
 
 ### 3. Elige qué quieres
 
-Aparece un menú. Escribe los números de lo que quieras y pulsa Enter (por ejemplo, para todo: `1 2 3`):
+Aparece un menú. Escribe los números de lo que quieras y pulsa Enter (por ejemplo, para todo: `1 2 3 4`):
 
 - **1**: juegos de DS en línea (con melonDS N)
 - **2**: juegos de PSP con amigos (con PPSSPP)
 - **3**: Monster Hunter (MHGU / MH4U para Android)
+- **4**: Minecraft (Bedrock). Antes de empezar pregunta si aceptas el
+  [EULA de Minecraft](https://aka.ms/MinecraftEULA): sin aceptarlo no se instala.
 
 El panel web se instala siempre, elijas lo que elijas.
 
@@ -82,6 +86,7 @@ En Termux, escribe:
 | DS | `encender wfc` | `apagar wfc` |
 | PSP | `encender ppsspp` | `apagar ppsspp` |
 | Monster Hunter | `encender mh` | `apagar mh` |
+| Minecraft | `encender minecraft` | `apagar minecraft` |
 | Panel web | `encender panel` | `apagar panel` |
 
 Cada servidor encendido ocupa su ventana de Termux: déjala abierta. Para escribir otra cosa, abre otra
@@ -108,6 +113,8 @@ Cada uno pone la IP del celular servidor en su juego o emulador:
 - **PSP (PPSSPP):** *Ajustes → Red*: activa la red, pon la IP en *Servidor ad hoc* y activa *Try to use
   server-provided packet relay*. Luego, el multijugador local (ad hoc) del juego.
 - **Monster Hunter:** *Ajustes → Red → Hub server*.
+- **Minecraft (Bedrock):** *Jugar → Servidores → Agregar servidor*: la IP y el puerto **19132**. Entran con su
+  cuenta de Microsoft, como siempre.
 
 ### Actualizar
 
@@ -130,8 +137,9 @@ Lo que sigue es para quien quiera saber cómo funciona por dentro o instalar las
 `instalar-taro.sh`, el menú. Este ejecuta el instalador de cada servidor elegido y el del panel web, instala los
 comandos y los atajos del widget, deja el panel encendido en segundo plano (o lo reinicia, si ya lo estaba) y
 termina con un resumen; los mensajes técnicos van a `~/taro-registro.txt`. Sin menú:
-`bash ~/TARO.net/instalar-taro.sh wfc ppsspp` (`wfc`, `ppsspp`, `mh`; con solo `panel`, instala únicamente el
-panel). Hay que ejecutarlo **dentro de la app
+`bash ~/TARO.net/instalar-taro.sh wfc ppsspp` (`wfc`, `ppsspp`, `mh`, `minecraft`; con solo `panel`, instala
+únicamente el panel). Con `minecraft` pregunta por el EULA, salvo que se ponga `TARO_EULA=si` delante, que lo da
+por aceptado. Hay que ejecutarlo **dentro de la app
 de Termux**: lanzado desde fuera (por ejemplo con `adb run-as`), PostgreSQL y Go se quedan colgados.
 
 Los instaladores descargan el código de WFC y PPSSPP de sus repositorios oficiales y lo compilan en el celular. El
@@ -199,6 +207,33 @@ y MHGURecomp. Otros ports de Monster Hunter con su propio sistema de red necesit
    para la página de estado que lee el panel.
 3. En el juego, cada jugador pone la IP de ZeroTier del celular servidor en *Ajustes → Red → Hub server*.
 
+#### Minecraft (Bedrock)
+
+```
+bash instalar-minecraft.sh
+```
+
+Monta en `~/minecraft` un servidor [Paper](https://papermc.io) (un servidor de Minecraft Java optimizado) con dos
+plugins: [Geyser](https://geysermc.org), que traduce para que entren los jugadores de Bedrock, y Floodgate, que
+les deja entrar con su cuenta de Microsoft sin tener Minecraft Java. El instalador:
+
+1. pide aceptar el [EULA de Minecraft](https://aka.ms/MinecraftEULA) (sin eso no sigue);
+2. instala Java 25 (`openjdk-25`, unos 120 MB) y `jq`;
+3. descarga la última versión estable de Paper y las de Geyser y Floodgate de sus sitios oficiales, comprobando la
+   suma SHA-256 de cada una (unos 120 MB);
+4. la primera vez, escribe un `server.properties` pensado para un celular (distancia de visión 6, 10 jugadores) y
+   la memoria máxima de Java en `~/minecraft/memoria` (`1536M`). Después respeta tus cambios en esos archivos.
+
+Se enciende con `encender minecraft` o `bash iniciar-minecraft.sh`. La primera vez tarda unos minutos: Paper baja
+el servidor de Mojang y crea el mundo. Usa el puerto **19132** (UDP, Bedrock) y el **25565** (TCP, Java: también
+pueden entrar jugadores de Minecraft Java de PC). Al apagarlo guarda el mundo, que queda en `~/minecraft/world*`.
+Se puede repetir el instalador para actualizar; el mundo no se toca.
+
+**Memoria:** es el servidor más pesado. Con 3 a 4 GB de RAM en el celular va bien para unos pocos amigos, pero
+mejor sin los otros servidores encendidos a la vez. Si Android lo cierra, baja la memoria en `~/minecraft/memoria`
+(por ejemplo a `1G`) o reduce `view-distance` en `~/minecraft/server.properties`. Generar terreno nuevo es lo que
+más cuesta: al principio puede ir a tirones.
+
 ### Encender y apagar
 
 #### Comandos
@@ -210,8 +245,8 @@ cualquier ventana de Termux:
 |---|---|
 | `servidores` | muestra la lista de comandos |
 | `estado` | qué servidores están encendidos, jugadores en PPSSPP, las IP del celular (ZeroTier y Wi-Fi) y la dirección y el PIN del panel |
-| `encender wfc` / `mh` / `ppsspp` / `panel` | enciende ese servidor (o el panel) en la ventana actual |
-| `apagar wfc` / `mh` / `ppsspp` / `panel` | lo apaga |
+| `encender wfc` / `mh` / `ppsspp` / `minecraft` / `panel` | enciende ese servidor (o el panel) en la ventana actual |
+| `apagar wfc` / `mh` / `ppsspp` / `minecraft` / `panel` | lo apaga |
 
 `encender` ocupa la ventana: abre otra para seguir usando Termux (desliza desde el borde izquierdo y pulsa
 *NEW SESSION*). `apagar` usa los atajos de abajo, así que tienen que estar instalados.
@@ -233,9 +268,10 @@ plano, con su salida en `~/.taro/panel.log`), y atiende en el puerto **8000** de
 - la memoria, la carga del procesador y el tiempo encendido del celular; la batería solo si está instalada la app
   [Termux:API](https://github.com/termux/termux-api/releases/latest) (y el paquete `termux-api`);
 - cada servidor: encendido o apagado, memoria que usa (sumando la que Android le comprimió), tiempo encendido,
-  jugadores y salas. WFC los da su propia API (`/api/stats` y `/api/groups`), PPSSPP su `data.json` y Monster
-  Hunter una página de estado añadida por TARO.net (`mh-server/estado.go`);
-- en WFC y PPSSPP, quién está en cada sala.
+  jugadores y salas. WFC los da su propia API (`/api/stats` y `/api/groups`), PPSSPP su `data.json`, Monster
+  Hunter una página de estado añadida por TARO.net (`mh-server/estado.go`) y Minecraft su consulta de estado (la
+  de la lista de servidores, en el puerto 25565);
+- en WFC, PPSSPP y Minecraft, quién está conectado.
 
 Encender, apagar y ver el registro piden el PIN de `~/.taro/panel-pin` (6 cifras al azar, creadas al encenderlo
 la primera vez; para cambiarlo, edita ese archivo y reinicia el panel). Tras 5 PIN incorrectos seguidos, esa
@@ -277,6 +313,8 @@ Cada servidor conserva su propia licencia y sus autores:
 |---|---|---|---|
 | [WiiLink WFC](https://github.com/WiiLink24/wfc-server) | WiiLink24 | AGPL-3.0 | No: el instalador lo descarga de su repositorio y lo compila sin cambios |
 | [aemu_postoffice](https://github.com/Kethen/aemu_postoffice) | Kethen | GPL-3.0 | No: el instalador lo descarga y lo compila, corrigiendo una línea que clang no acepta |
+| [Paper](https://github.com/PaperMC/Paper) | PaperMC | GPL-3.0 (con partes MIT) | No: el instalador descarga el `.jar` oficial; el servidor de Mojang lo baja Paper al arrancar, bajo el [EULA de Minecraft](https://aka.ms/MinecraftEULA) |
+| [Geyser](https://github.com/GeyserMC/Geyser) y [Floodgate](https://github.com/GeyserMC/Floodgate) | GeyserMC | MIT | No: el instalador descarga sus `.jar` oficiales |
 | Hub server de Monster Hunter | Rokk ([MHGURecomp](https://github.com/morerokk/MHGURecomp)), vía [MHGU for Android](https://github.com/khorne-hub/gu-native) 0.1.6 | MIT | Sí, en `mh-server/`, con su `LICENSE`; TARO.net solo le añade una página de estado para el panel (ver `mh-server/ORIGEN.md`) |
 
 - Las versiones 0.1.7 y posteriores de MHGU for Android tienen otra licencia que no permite redistribuirlas, y
@@ -285,5 +323,8 @@ Cada servidor conserva su propia licencia y sus autores:
   ese código modificado a los jugadores. TARO.net no lo modifica: solo escribe su archivo de configuración.
 - La GPL de aemu_postoffice pide que quien **comparta el programa ya compilado** comparta también su código.
   TARO.net no reparte programas compilados: cada celular compila el suyo.
+
+Minecraft es una marca de Mojang/Microsoft; TARO.net no tiene relación con ellos. Cada jugador necesita su propia
+copia del juego y su cuenta de Microsoft.
 
 Este proyecto no incluye ni ayuda a conseguir juegos, ROMs ni claves.
