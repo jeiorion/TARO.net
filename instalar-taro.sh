@@ -1,8 +1,9 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # Instalador de TARO.net: elige qué servidores instalar. Ejecútalo dentro de la app de Termux:
 #   bash instalar-taro.sh              con menú
-#   bash instalar-taro.sh wfc ppsspp   sin menú (wfc, ppsspp, mh, panel)
-# Se puede repetir: actualiza y recompila lo elegido. Instala también los comandos y los atajos del widget.
+#   bash instalar-taro.sh wfc ppsspp   sin menú (wfc, ppsspp, mh; "panel" solo para instalar únicamente el panel)
+# Se puede repetir: actualiza y recompila lo elegido. Siempre instala también el panel web, los comandos y los
+# atajos del widget, y al terminar deja el panel encendido.
 # Los mensajes técnicos van a ~/taro-registro.txt; en pantalla solo se ve el avance.
 
 AQUI="$(cd "$(dirname "$0")" && pwd)"
@@ -50,12 +51,12 @@ else
         echo "  3) Monster Hunter (MHGU / MH4U"
         echo "     para Android) $(marca mh)"
         echo ""
-        echo "  4) Panel web: ve y maneja todo desde"
-        echo "     el navegador $(marca panel)"
-        echo ""
         echo "Escribe los números que quieras, separados"
         echo "por espacios, y pulsa Enter."
-        echo "Por ejemplo, para todo:  1 2 3 4"
+        echo "Por ejemplo, para todo:  1 2 3"
+        echo ""
+        echo "(El panel web, para ver y manejar todo"
+        echo "desde el navegador, se instala siempre.)"
         echo ""
         read -r -p "> " respuesta
         for n in $respuesta; do
@@ -63,16 +64,20 @@ else
                 1) elegidos="$elegidos wfc" ;;
                 2) elegidos="$elegidos ppsspp" ;;
                 3) elegidos="$elegidos mh" ;;
-                4) elegidos="$elegidos panel" ;;
             esac
         done
         if [ -z "$elegidos" ]; then
             echo ""
-            echo "Escribe al menos un número (del 1 al 4)."
+            echo "Escribe al menos un número (1, 2 o 3)."
             sleep 2
         fi
     done
 fi
+
+# El panel web va siempre, al final (después de los servidores)
+sin_panel=""
+for s in $elegidos; do [ "$s" = panel ] || sin_panel="$sin_panel $s"; done
+elegidos="$sin_panel panel"
 
 # Copia un archivo sin tocar el que esté en uso: bash lee los scripts mientras los ejecuta, así que el nuevo se
 # escribe aparte y se pone en su lugar con un renombrado (lo que ya corre sigue con el viejo)
@@ -166,18 +171,32 @@ if [ -n "$fallos" ]; then
     exit 1
 fi
 
-zt=$(mis-ips 2> /dev/null | awk '$1 ~ /^(tun|zt)/ {print $2; exit}')
+# Deja el panel encendido en segundo plano (sin ocupar esta ventana). Si ya estaba encendido, se reinicia para
+# usar el recién compilado; los servidores no se tocan
+if pgrep -f "taro-panel -addr" > /dev/null; then
+    SIN_PAUSA=1 bash "$HOME/.shortcuts/Apagar panel" > /dev/null 2>&1
+fi
+mkdir -p "$HOME/.taro"
+nohup bash "$HOME/iniciar-panel.sh" > "$HOME/.taro/panel.log" 2>&1 < /dev/null &
+disown
+for i in 1 2 3 4 5 6; do
+    sleep 1
+    pgrep -f "taro-panel -addr" > /dev/null && break
+done
+
+ips=$(mis-ips 2> /dev/null)
+zt=$(echo "$ips" | awk '$1 ~ /^(tun|zt)/ {print $2; exit}')
+wifi=$(echo "$ips" | awk '$1 == "wlan0" {print $2; exit}')
 echo "========================================"
 echo "   ¡Listo!"
 echo "========================================"
 echo ""
-echo "Para encender un servidor, escribe:"
+[ "$elegidos" != " panel" ] && echo "Para encender un servidor, escribe:"
 for s in $elegidos; do
     case "$s" in
         wfc)    echo "   encender wfc      (DS)" ;;
         ppsspp) echo "   encender ppsspp   (PSP)" ;;
         mh)     echo "   encender mh       (Monster Hunter)" ;;
-        panel)  echo "   encender panel    (panel web)" ;;
     esac
 done
 echo "Para apagarlo: lo mismo con  apagar"
@@ -192,12 +211,20 @@ else
     echo "estado  para ver la IP que tus amigos"
     echo "tienen que poner."
 fi
-case " $elegidos " in
-    *" panel "*)
-        echo ""
-        echo "El panel se abre en el navegador, en"
-        echo "   http://${zt:-<IP de ZeroTier>}:8000"
-        echo "(el PIN sale al encenderlo)" ;;
-esac
+echo ""
+if pgrep -f "taro-panel -addr" > /dev/null; then
+    echo "PANEL WEB (ya está encendido): ábrelo en"
+    echo "el navegador de un celular o PC de tu red"
+    if [ -n "$zt" ]; then
+        echo "   http://$zt:8000"
+    elif [ -n "$wifi" ]; then
+        echo "   http://$wifi:8000   (en esta Wi-Fi)"
+    fi
+    echo "PIN para encender y apagar desde ahí:"
+    echo "   $(cat "$HOME/.taro/panel-pin" 2> /dev/null)"
+else
+    echo "El panel web no arrancó. Prueba con:"
+    echo "   encender panel"
+fi
 echo ""
 echo "¿No te acuerdas de nada? Escribe:  servidores"

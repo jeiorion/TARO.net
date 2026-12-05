@@ -22,8 +22,8 @@ TARO.net se hizo con asistencia de IA.
 
 Puedes instalar solo los que quieras. Todos usan muy pocos recursos y pueden estar encendidos a la vez.
 
-Y si quieres verlo todo de un vistazo, hay un **panel web**: desde el navegador de cualquier celular o PC de tu
-red ZeroTier ves la memoria y la carga del celular servidor, qué servidores están encendidos, cuántos jugadores
+Y para verlo todo de un vistazo, la instalación incluye un **panel web**: desde el navegador de cualquier celular
+o PC de tu red ZeroTier ves la memoria y la carga del celular servidor, qué servidores están encendidos, cuántos jugadores
 hay y en qué salas, y puedes encenderlos o apagarlos (con un PIN).
 
 ## Instalarlo, paso a paso
@@ -51,15 +51,17 @@ pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/jeiorion/TAR
 
 ### 3. Elige qué quieres
 
-Aparece un menú. Escribe los números de lo que quieras y pulsa Enter (por ejemplo, para todo: `1 2 3 4`):
+Aparece un menú. Escribe los números de lo que quieras y pulsa Enter (por ejemplo, para todo: `1 2 3`):
 
 - **1**: juegos de DS en línea (con melonDS N)
 - **2**: juegos de PSP con amigos (con PPSSPP)
 - **3**: Monster Hunter (MHGU / MH4U para Android)
-- **4**: el panel web, para ver y manejar todo desde el navegador
+
+El panel web se instala siempre, elijas lo que elijas.
 
 Ahora toca esperar. No cierres Termux ni apagues la pantalla. Los juegos de DS son lo que más tarda (unos 15
-a 30 minutos). Al terminar dice **¡Listo!**, o qué falló si algo salió mal.
+a 30 minutos). Al terminar dice **¡Listo!**, o qué falló si algo salió mal. El panel web queda ya encendido, y
+el final de la instalación muestra su dirección y su PIN.
 
 ### 4. Conecta el celular con tus amigos (ZeroTier)
 
@@ -91,9 +93,10 @@ ventana deslizando desde el borde izquierdo y pulsando **NEW SESSION**.
 
 Para que Android no apague Termux, ve a *Ajustes → Apps → Termux → Batería* y elige **Sin restricciones**.
 
-**Con el panel web** no hace falta tocar Termux para lo de cada día: enciéndelo una vez con `encender panel` y
-abre en el navegador `http://<IP de ZeroTier del celular servidor>:8000` (la dirección exacta y el PIN salen al
-encenderlo, y también con `estado`). Desde ahí se encienden y apagan los servidores. Ver el panel no pide nada;
+**Con el panel web** no hace falta tocar Termux para lo de cada día: abre en el navegador
+`http://<IP de ZeroTier del celular servidor>:8000` (la dirección exacta y el PIN salen al terminar la instalación,
+y también con `estado`). La instalación lo deja encendido; si reinicias el celular o cierras Termux, enciéndelo otra
+vez con `encender panel`. Desde ahí se encienden y apagan los servidores. Ver el panel no pide nada;
 encender, apagar y ver los registros piden el PIN, que el navegador recuerda.
 
 ### 6. Tus amigos
@@ -124,9 +127,11 @@ Lo que sigue es para quien quiera saber cómo funciona por dentro o instalar las
 ### Qué hace la instalación
 
 `taro.sh` actualiza Termux, instala git, descarga TARO.net en `~/TARO.net` (o lo actualiza) y abre
-`instalar-taro.sh`, el menú. Este ejecuta el instalador de cada servidor elegido, instala los comandos y los
-atajos del widget y termina con un resumen; los mensajes técnicos van a `~/taro-registro.txt`. Sin menú:
-`bash ~/TARO.net/instalar-taro.sh wfc ppsspp` (`wfc`, `ppsspp`, `mh`, `panel`). Hay que ejecutarlo **dentro de la app
+`instalar-taro.sh`, el menú. Este ejecuta el instalador de cada servidor elegido y el del panel web, instala los
+comandos y los atajos del widget, deja el panel encendido en segundo plano (o lo reinicia, si ya lo estaba) y
+termina con un resumen; los mensajes técnicos van a `~/taro-registro.txt`. Sin menú:
+`bash ~/TARO.net/instalar-taro.sh wfc ppsspp` (`wfc`, `ppsspp`, `mh`; con solo `panel`, instala únicamente el
+panel). Hay que ejecutarlo **dentro de la app
 de Termux**: lanzado desde fuera (por ejemplo con `adb run-as`), PostgreSQL y Go se quedan colgados.
 
 Los instaladores descargan el código de WFC y PPSSPP de sus repositorios oficiales y lo compilan en el celular. El
@@ -220,8 +225,9 @@ cualquier ventana de Termux:
 bash instalar-panel.sh
 ```
 
-Instala Go y compila `panel/` (un solo programa, con la página dentro) en `~/taro-panel`. Se enciende con
-`encender panel` o `bash iniciar-panel.sh`, y atiende en el puerto **8000** de todas las redes del celular
+Instala Go y compila `panel/` (un solo programa, con la página dentro) en `~/taro-panel`; `instalar-taro.sh` lo
+hace siempre. Se enciende con `encender panel` o `bash iniciar-panel.sh` (al instalar queda encendido en segundo
+plano, con su salida en `~/.taro/panel.log`), y atiende en el puerto **8000** de todas las redes del celular
 (ZeroTier y Wi-Fi). Muestra:
 
 - la memoria, la carga del procesador y el tiempo encendido del celular; la batería solo si está instalada la app
