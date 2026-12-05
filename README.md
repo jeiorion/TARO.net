@@ -12,6 +12,8 @@ servidor en un aparato que estaba guardado en un cajón. El celular se queda enc
 Todo el mérito de los servidores es de sus autores (ver [Licencias](#licencias)): TARO.net solo los instala y
 los prepara para que funcionen en un celular.
 
+TARO.net se hizo con asistencia de IA.
+
 | Servidor | Para qué sirve | Funciona con |
 |---|---|---|
 | **WFC** ([WiiLink WFC](https://github.com/WiiLink24/wfc-server)) | El modo en línea Nintendo WFC de los juegos de DS | [melonDS N](https://github.com/jeiorion/melonDS-N/releases/latest) (ver abajo) |
