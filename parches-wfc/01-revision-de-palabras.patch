@@ -1,0 +1,50 @@
+Revisión de palabras (/pr) del servidor WiiLink WFC
+
+parseAuthRequest ya decodifica los valores del formulario, pero handleAuthProfanityEndpoint los volvía a
+decodificar byte por byte: siempre leía cero palabras y respondía un solo carácter en prwords. Los juegos que
+esperan uno por palabra, como Final Fantasy Crystal Chronicles: Echoes of Time, se desconectan justo después de
+iniciar sesión (error 33020). Este cambio usa los valores tal como ya vienen decodificados.
+
+diff --git a/nas/profanity.go b/nas/profanity.go
+index 14f5f3f..78f5354 100644
+--- a/nas/profanity.go
++++ b/nas/profanity.go
+@@ -126,10 +126,8 @@ func handleAuthProfanityEndpoint(w http.ResponseWriter, r *http.Request) {
+ 		// It's okay for this to error, the real server
+ 		// just falls back to the default encoding in
+ 		// this case even if it cant properly handle it
+-		wencDecoded, err := common.Base64DwcEncoding.DecodeString(string(wencValues[0]))
+-		if err == nil {
+-			wordsEncoding = string(wencDecoded)
+-		}
++		// parseAuthRequest already decoded the value
++		wordsEncoding = string(wencValues)
+ 	}
+ 
+ 	if wordsEncoding != "UTF-8" && wordsEncoding != "UTF-16LE" && wordsEncoding != "UTF-16BE" {
+@@ -141,10 +139,8 @@ func handleAuthProfanityEndpoint(w http.ResponseWriter, r *http.Request) {
+ 	// non-profane word
+ 	wordsBytes := []byte{}
+ 	if wordsValues, ok := form["words"]; ok {
+-		wordsDecoded, err := common.Base64DwcEncoding.DecodeString(string(wordsValues[0]))
+-		if err == nil {
+-			wordsBytes = wordsDecoded
+-		}
++		// parseAuthRequest already decoded the value
++		wordsBytes = wordsValues
+ 	}
+ 
+ 	// This field is entirely optional, unsure what
+@@ -153,10 +149,8 @@ func handleAuthProfanityEndpoint(w http.ResponseWriter, r *http.Request) {
+ 	// list differently for different regions?
+ 	var wordsRegion string
+ 	if wordsRegionValues, ok := form["wregion"]; ok {
+-		wordsRegionDecoded, err := common.Base64DwcEncoding.DecodeString(string(wordsRegionValues[0]))
+-		if err == nil {
+-			wordsRegion = string(wordsRegionDecoded)
+-		}
++		// parseAuthRequest already decoded the value
++		wordsRegion = string(wordsRegionValues)
+ 	}
+ 
+ 	var words string

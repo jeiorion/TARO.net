@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # Instala un servidor WiiLink WFC (https://github.com/WiiLink24/wfc-server) en Termux, para jugar por WFC
-# a través de ZeroTier con melonDS N. Se puede ejecutar varias veces: solo hace lo que falte.
+# a través de ZeroTier o Tailscale con melonDS N. Se puede ejecutar varias veces: solo hace lo que falte.
 set -e
 
 WFC_DIR="$HOME/wfc-server"
@@ -37,11 +37,27 @@ if ! psql -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='wwfc'" | gr
 fi
 
 echo "== 3/5 Descargando WiiLink WFC =="
+PARCHES="$(cd "$(dirname "$0")" && pwd)/parches-wfc"
 if [ -d "$WFC_DIR/.git" ]; then
+    # Se quitan los arreglos de TARO.net antes de actualizar, para que git pueda traer lo nuevo sin conflictos
+    for p in "$PARCHES"/*.patch; do
+        git -C "$WFC_DIR" apply -R --check "$p" 2> /dev/null && git -C "$WFC_DIR" apply -R "$p"
+    done
     git -C "$WFC_DIR" pull --ff-only
 else
     git clone https://github.com/WiiLink24/wfc-server "$WFC_DIR"
 fi
+
+# Arreglos de TARO.net al servidor (cada .patch explica el suyo). Si WiiLink ya lo corrigió, el parche deja de
+# aplicar y se salta
+for p in "$PARCHES"/*.patch; do
+    if git -C "$WFC_DIR" apply --check "$p" 2> /dev/null; then
+        git -C "$WFC_DIR" apply "$p"
+        echo "Arreglo aplicado: $(basename "$p")"
+    else
+        echo "Arreglo no necesario o ya aplicado: $(basename "$p")"
+    fi
+done
 
 if [ ! -f "$WFC_DIR/.esquema-importado" ]; then
     PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U wiilink -d wwfc -f "$WFC_DIR/schema.sql"
