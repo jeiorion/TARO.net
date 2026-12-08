@@ -82,6 +82,13 @@ ZeroTier crea una red privada entre ustedes, aunque cada uno esté en su casa:
    el Network ID y lo activan.
 3. Quien creó la red entra en my.zerotier.com y marca la casilla **Auth** de cada uno que se unió.
 
+#### ¿Prefieres Tailscale? (en prueba)
+
+[Tailscale](https://tailscale.com/) hace lo mismo que ZeroTier y TARO.net lo reconoce solo: `estado`, el panel y el
+final de la instalación dicen cuál de las dos está conectada. Cada amigo necesita su propia cuenta (Google,
+Microsoft, Apple…), pero no hay que aprobar a nadie en una página. Android solo deja una VPN encendida a la vez:
+desconecta ZeroTier antes de activar Tailscale. Los pasos están en [Usar Tailscale](#usar-tailscale).
+
 ### 5. Enciende los servidores
 
 En Termux, escribe:
@@ -97,7 +104,7 @@ En Termux, escribe:
 Cada servidor encendido ocupa su ventana de Termux: déjala abierta. Para escribir otra cosa, abre otra
 ventana deslizando desde el borde izquierdo y pulsando **NEW SESSION**.
 
-`estado` muestra qué está encendido y **la IP que tus amigos tienen que poner** (la de ZeroTier).
+`estado` muestra qué está encendido y **la IP que tus amigos tienen que poner** (la de ZeroTier o Tailscale).
 `servidores` muestra esta lista. Si prefieres botones en la pantalla de inicio, mira
 [Botones en la pantalla de inicio](#botones-en-la-pantalla-de-inicio).
 
@@ -133,7 +140,7 @@ Lo que sigue es para quien quiera saber cómo funciona por dentro o instalar las
 ### Requisitos
 
 - Android (probado con Android 13). Termux de **GitHub** (o F-Droid); Termux:Widget, si se usa, del mismo sitio.
-- ZeroTier en el celular servidor y en el de cada jugador, todos en la misma red.
+- ZeroTier (o Tailscale) en el celular servidor y en el de cada jugador, todos en la misma red.
 - La optimización de batería de Termux desactivada, para que Android no lo duerma.
 
 ### Qué hace la instalación
@@ -163,6 +170,10 @@ bash instalar.sh
 Instala Go y PostgreSQL, crea la base de datos (con contraseñas al azar, guardadas en `~/.wfc-secretos`) y
 compila el servidor. Se enciende con `bash iniciar.sh`.
 
+Antes de compilar, aplica los arreglos de [`parches-wfc/`](parches-wfc) al servidor de WiiLink. Hoy hay uno: la
+revisión de palabras (`/pr`) respondía mal y algunos juegos, como *Final Fantasy Crystal Chronicles: Echoes of
+Time*, se desconectaban justo después de entrar. Si WiiLink lo corrige, el arreglo deja de aplicarse solo.
+
 **Solo funciona con [melonDS N](https://github.com/jeiorion/melonDS-N/releases/latest)**, una versión no oficial de
 melonDS para Android que tiene el ajuste *Ajustes → Sistema → Servidor WFC personalizado (IP)*. Con una IP puesta,
 el emulador:
@@ -177,7 +188,7 @@ puertos 53, 80 y 443, que Android no deja usar sin root, y certificados de Ninte
 puede jugar en línea con el servidor público de [WiiLink](https://wiilink.ca), poniendo su DNS en los ajustes WFC
 de la DS emulada.
 
-En cada teléfono que juega: pon la IP de ZeroTier del celular servidor en *Servidor WFC personalizado* y entra en
+En cada teléfono que juega: pon la IP de ZeroTier (o Tailscale) del celular servidor en *Servidor WFC personalizado* y entra en
 el modo Nintendo WFC del juego.
 
 #### PPSSPP (juegos de PSP)
@@ -294,6 +305,31 @@ El instalador ya deja los botones preparados (en `~/.shortcuts/`). Solo falta:
 
 Hay un botón para encender y otro para apagar cada servidor y el panel. Mientras algún servidor o el panel estén
 encendidos, Termux mantiene un bloqueo para que el celular no lo duerma; se suelta al apagar el último.
+
+### Usar Tailscale
+
+En prueba: debería funcionar igual que ZeroTier, pero todavía no se ha probado con los juegos. Si algo falla, vuelve a
+ZeroTier. Android solo deja una VPN encendida a la vez, así que en cada celular usa una u otra, no las dos.
+
+**En el celular servidor:**
+
+1. Instala **Tailscale** desde Google Play, ábrelo, entra con tu cuenta (Google, Microsoft, Apple…) y actívalo.
+   Android pregunta si permites la VPN: di que sí. Antes, desconecta ZeroTier si lo tenías encendido.
+2. En una PC o en el navegador, entra en [login.tailscale.com/admin/machines](https://login.tailscale.com/admin/machines),
+   pulsa los **⋯** del celular servidor y elige **Disable key expiry**. Si no, Tailscale pide volver a entrar cada
+   pocos meses y tus amigos se quedan sin servidor hasta que lo hagas.
+3. En *Ajustes → Apps → Tailscale → Batería*, elige **Sin restricciones**, igual que con Termux.
+4. En Termux, `estado` muestra **Tailscale:** con una IP que empieza con `100.`: esa es la que tus amigos ponen en
+   sus juegos.
+
+**Tus amigos**, dos formas:
+
+- **Compartirles el celular servidor** (lo recomendado): en la misma página, **⋯** del celular servidor →
+  **Share…** → copia el enlace y mándaselo. Cada amigo instala Tailscale, crea su cuenta, abre el enlace y acepta.
+  Solo ve tu celular servidor, nada más de lo tuyo; el servidor solo responde a quien se conecta a él, que es
+  justo lo que necesitan los juegos. No hay límite de amigos.
+- **Invitarlos a tu red** (*Users → Invite users*): ven todos tus dispositivos de Tailscale. El plan gratis permite
+  hasta 6 personas.
 
 ### Cosas a tener en cuenta
 

@@ -11,7 +11,7 @@ if ! pg_ctl -D "$PGDATA" status > /dev/null 2>&1; then
     sleep 3
 fi
 
-echo "Pon la IP de ZeroTier de este teléfono (se ve en la app de ZeroTier) en:"
+echo "Pon la IP de la VPN de este teléfono (ZeroTier o Tailscale; la muestra estado) en:"
 echo "  melonDS N → Ajustes → Sistema → Servidor WFC personalizado"
 echo ""
 

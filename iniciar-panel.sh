@@ -14,10 +14,12 @@ fi
 
 zt=$(mis-ips 2> /dev/null | awk '$1 ~ /^(tun|zt)/ {print $2; exit}')
 wifi=$(mis-ips 2> /dev/null | awk '$1 == "wlan0" {print $2; exit}')
+# La IP de la VPN: Tailscale da direcciones 100.64.x.x a 100.127.x.x; cualquier otra es de ZeroTier
+case "$zt" in 100.6[4-9].*|100.[7-9][0-9].*|100.1[01][0-9].*|100.12[0-7].*) red=Tailscale ;; *) red=ZeroTier ;; esac
 echo "Panel de TARO.net. Ábrelo en el navegador:"
-[ -n "$zt" ] && echo "  http://$zt:8000    (con ZeroTier)"
+[ -n "$zt" ] && echo "  http://$zt:8000    (con $red)"
 [ -n "$wifi" ] && echo "  http://$wifi:8000    (en esta Wi-Fi)"
-[ -z "$zt$wifi" ] && echo "  http://<IP de ZeroTier de este teléfono>:8000"
+[ -z "$zt$wifi" ] && echo "  http://<IP de la VPN de este teléfono>:8000"
 echo ""
 echo "PIN para encender y apagar: $(cat "$PIN_FILE")"
 echo ""

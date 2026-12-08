@@ -217,6 +217,8 @@ done
 ips=$(mis-ips 2> /dev/null)
 zt=$(echo "$ips" | awk '$1 ~ /^(tun|zt)/ {print $2; exit}')
 wifi=$(echo "$ips" | awk '$1 == "wlan0" {print $2; exit}')
+# La IP de la VPN: Tailscale da direcciones 100.64.x.x a 100.127.x.x; cualquier otra es de ZeroTier
+case "$zt" in 100.6[4-9].*|100.[7-9][0-9].*|100.1[01][0-9].*|100.12[0-7].*) red=Tailscale ;; *) red=ZeroTier ;; esac
 echo "========================================"
 echo "   ¡Listo!"
 echo "========================================"
@@ -234,14 +236,16 @@ echo "Para apagarlo: lo mismo con  apagar"
 echo "Para ver qué está encendido:  estado"
 echo ""
 if [ -n "$zt" ]; then
-    echo "La IP que tus amigos tienen que poner:"
+    echo "La IP que tus amigos tienen que poner"
+    echo "(de $red):"
     echo "   $zt"
 else
-    echo "Aún no veo ZeroTier conectado. Si no lo"
-    echo "tienes, instálalo y únete a la red de tu"
-    echo "grupo; si ya lo tienes, ábrelo y activa la"
-    echo "red. Luego escribe  estado  para ver la IP"
-    echo "que tus amigos tienen que poner."
+    echo "Aún no veo la VPN conectada (ZeroTier o"
+    echo "Tailscale). Si no la tienes, instálala y"
+    echo "únete a la red de tu grupo; si ya la"
+    echo "tienes, ábrela y actívala. Luego escribe"
+    echo "estado  para ver la IP que tus amigos"
+    echo "tienen que poner."
 fi
 echo ""
 if pgrep -f "taro-panel -addr" > /dev/null; then

@@ -157,7 +157,7 @@
     <button class="boton-pin" id="boton-pin" type="button">PIN</button>
   </header>
 
-  <div class="aviso" id="aviso">No hay conexión con el teléfono. ¿Sigue encendido el panel y conectado ZeroTier?</div>
+  <div class="aviso" id="aviso">No hay conexión con el teléfono. ¿Sigue encendido el panel y conectada la VPN (ZeroTier o Tailscale)?</div>
 
   <section class="sistema" id="sistema"></section>
 
@@ -271,10 +271,10 @@ function pintarSistema(s) {
   }
   hijos.push(dato("Teléfono encendido", duracion(s.encendido), null));
   const ips = el("div", { class: "dato ips" }, el("div", { class: "etiqueta" }, "Para tus amigos"));
-  if (s.ip_zerotier) {
-    ips.append(el("div", { class: "ip" }, copiable(s.ip_zerotier)), el("div", { class: "pie" }, "IP de ZeroTier"));
+  if (s.ip_vpn) {
+    ips.append(el("div", { class: "ip" }, copiable(s.ip_vpn)), el("div", { class: "pie" }, "IP de " + s.vpn));
   } else {
-    ips.append(el("div", { class: "pie", style: "color:var(--ambar)" }, "ZeroTier no está conectado"));
+    ips.append(el("div", { class: "pie", style: "color:var(--ambar)" }, "La VPN no está conectada"));
   }
   if (s.ip_wifi) ips.append(el("div", { class: "pie" }, "Wi-Fi: " + s.ip_wifi));
   hijos.push(ips);

@@ -100,7 +100,7 @@ a pegar el mismo comando del paso 3. Se puede repetir sin miedo: no borra nada.
 ## Paso 6. Conecta ZeroTier
 
 ZeroTier hace que tus amigos lleguen a tu celular aunque estén en otra casa. Si al final de la instalación
-dice **«Aún no veo ZeroTier conectado»**, es este paso:
+dice **«Aún no veo la VPN conectada»**, es este paso:
 
 1. Uno del grupo crea una red gratis en [my.zerotier.com](https://my.zerotier.com) y comparte el **Network
    ID** (16 letras y números).
@@ -153,7 +153,7 @@ Algunos pasos (sobre todo DS) tardan varios minutos sin mostrar nada nuevo: el i
 Si de plano no se mueve y la pantalla se había apagado, cierra Termux, ábrelo otra vez y pega el comando de
 nuevo: repetirlo no borra nada.
 
-**Dice «Aún no veo ZeroTier conectado» y sí lo tengo**
+**Dice «Aún no veo la VPN conectada» y sí tengo ZeroTier**
 
 Abre ZeroTier One y revisa que la red esté activada (el interruptor encendido y la llavecita arriba). Luego
 escribe `estado`.

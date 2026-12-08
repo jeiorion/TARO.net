@@ -5,7 +5,7 @@
 termux-wake-lock 2> /dev/null || true
 
 echo "Servidor de hubs de Monster Hunter (puerto 39510, TCP y UDP)."
-echo "En el juego, pon la IP de ZeroTier de este teléfono (se ve en la app de ZeroTier) en:"
+echo "En el juego, pon la IP de la VPN de este teléfono (ZeroTier o Tailscale; la muestra estado) en:"
 echo "  Ajustes → Red → Hub server"
 echo ""
 

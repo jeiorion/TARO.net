@@ -5,7 +5,7 @@
 termux-wake-lock 2> /dev/null || true
 
 echo "Servidor ad hoc de PPSSPP (puertos 27312 y 27313; estado en el 8888)."
-echo "En PPSSPP, pon la IP de ZeroTier de este teléfono (se ve en la app de ZeroTier) como servidor ad hoc"
+echo "En PPSSPP, pon la IP de la VPN de este teléfono (ZeroTier o Tailscale; la muestra estado) como servidor ad hoc"
 echo "y activa el modo relay (ver LEEME.md)."
 echo ""
 

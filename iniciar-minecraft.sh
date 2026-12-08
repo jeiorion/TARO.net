@@ -19,8 +19,8 @@ elif grep -q "^  auth-type: online" "$GEYSER"; then
 fi
 
 echo "Servidor de Minecraft para Bedrock (puerto 19132 UDP; Java en el 25565)."
-echo "En Minecraft: Jugar → Servidores → Agregar servidor, con la IP de ZeroTier de este teléfono"
-echo "(se ve en la app de ZeroTier) y el puerto 19132."
+echo "En Minecraft: Jugar → Servidores → Agregar servidor, con la IP de la VPN de este teléfono"
+echo "(ZeroTier o Tailscale; la muestra estado) y el puerto 19132."
 echo "Memoria máxima: $MEMORIA (se cambia en ~/minecraft/memoria). La primera vez tarda unos minutos."
 echo ""
 

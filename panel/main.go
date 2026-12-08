@@ -179,7 +179,8 @@ type Sistema struct {
 	Nucleos       int      `json:"nucleos"`
 	Encendido     float64  `json:"encendido"` // segundos desde que arrancó el teléfono
 	Bateria       *Bateria `json:"bateria,omitempty"`
-	IPZeroTier    string   `json:"ip_zerotier"`
+	IPVPN         string   `json:"ip_vpn"`
+	VPN           string   `json:"vpn"` // "ZeroTier" o "Tailscale"
 	IPWifi        string   `json:"ip_wifi"`
 	Puerto        string   `json:"puerto"`
 }
@@ -294,6 +295,14 @@ func leerIPs() (zt, wifi string) {
 		}
 	}
 	return
+}
+
+// nombreVPN dice de qué VPN es una IP: Tailscale da direcciones de 100.64.0.0/10; cualquier otra es de ZeroTier
+func nombreVPN(ip string) string {
+	if p := net.ParseIP(ip).To4(); p != nil && p[0] == 100 && p[1]&0xC0 == 64 {
+		return "Tailscale"
+	}
+	return "ZeroTier"
 }
 
 func leerBateria() (*Bateria, error) {
@@ -540,7 +549,10 @@ func calcularEstado() Estado {
 	e.Sistema.Puerto = puerto
 	datosLentos.mu.Lock()
 	e.Sistema.Bateria = datosLentos.bateria
-	e.Sistema.IPZeroTier, e.Sistema.IPWifi = datosLentos.zt, datosLentos.wifi
+	e.Sistema.IPVPN, e.Sistema.IPWifi = datosLentos.zt, datosLentos.wifi
+	if e.Sistema.IPVPN != "" {
+		e.Sistema.VPN = nombreVPN(e.Sistema.IPVPN)
+	}
 	datosLentos.mu.Unlock()
 
 	resultados := make([]Servidor, len(servidores))
