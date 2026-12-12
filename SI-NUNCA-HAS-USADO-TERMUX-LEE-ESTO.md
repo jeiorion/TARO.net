@@ -112,6 +112,10 @@ dice **«Aún no veo la VPN conectada»**, es este paso:
 Luego escribe `estado` en Termux. En **IP DEL TELÉFONO** aparece la de ZeroTier (empieza distinto que la de tu
 Wi-Fi): **esa es la que pones en los juegos de tus amigos**.
 
+> **¿Quieres más estabilidad?** Tailscale es otra opción, muy recomendada: en pruebas de un par de horas de juego
+> no hubo ni una desconexión. Es un poco más laboriosa (cada amigo crea su cuenta), por eso aquí usamos
+> ZeroTier, que es más fácil. Los pasos de Tailscale están en el [README](README.md#usar-tailscale).
+
 ## Paso 7. Que Android no apague Termux
 
 Ve a *Ajustes → Aplicaciones → Termux → Batería* y elige **Sin restricciones**. Sin esto, Android puede

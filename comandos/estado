@@ -29,13 +29,12 @@ case "$zt" in 100.6[4-9].*|100.[7-9][0-9].*|100.1[01][0-9].*|100.12[0-7].*) red=
 echo ""
 echo "IP DEL TELÉFONO"
 if [ -n "$zt" ]; then
-    printf "  %-10s%s
-" "$red:" "$zt"
+    printf "  %-11s%s\n" "$red:" "$zt"
 else
-    echo "  VPN:      NO CONECTADA"
-    echo "            (abre ZeroTier o Tailscale y actívalo)"
+    echo "  VPN:       NO CONECTADA"
+    echo "             (abre ZeroTier o Tailscale y actívalo)"
 fi
-echo "  Wi-Fi:    ${wifi:-sin Wi-Fi}"
+echo "  Wi-Fi:     ${wifi:-sin Wi-Fi}"
 
 echo ""
 echo "PANEL WEB"

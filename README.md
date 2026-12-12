@@ -72,22 +72,23 @@ Ahora toca esperar. No cierres Termux ni apagues la pantalla. Los juegos de DS s
 a 30 minutos). Al terminar dice **¡Listo!**, o qué falló si algo salió mal. El panel web queda ya encendido, y
 el final de la instalación muestra su dirección y su PIN.
 
-### 4. Conecta el celular con tus amigos (ZeroTier)
+### 4. Conecta el celular con tus amigos (Tailscale o ZeroTier)
 
-ZeroTier crea una red privada entre ustedes, aunque cada uno esté en su casa:
+Hace falta una red privada entre el celular servidor y los de tus amigos, aunque cada uno esté en su casa. TARO.net
+funciona con cualquiera de estas dos y reconoce sola cuál está conectada (`estado`, el panel y el final de la
+instalación lo dicen). Android solo deja una VPN encendida a la vez: en cada celular usa una u otra, no las dos.
 
-1. Uno del grupo crea una red gratis en [my.zerotier.com](https://my.zerotier.com) y comparte su **Network
-   ID** (16 letras y números).
-2. Todos (el celular servidor y cada jugador) instalan **ZeroTier One** desde Google Play, pulsan **+**, pegan
-   el Network ID y lo activan.
-3. Quien creó la red entra en my.zerotier.com y marca la casilla **Auth** de cada uno que se unió.
+- **Tailscale (muy recomendada).** Se hicieron pruebas de juego durante un par de horas con resultados muy
+  positivos: sin desconexiones y más estable que con ZeroTier. Cada amigo necesita su propia cuenta (Google,
+  Microsoft, Apple…). Los pasos están en [Usar Tailscale](#usar-tailscale).
+- **ZeroTier (más fácil de configurar).** Tus amigos no crean cuenta: solo pegan un código. Sigue siendo una buena
+  opción:
 
-#### ¿Prefieres Tailscale? (en prueba)
-
-[Tailscale](https://tailscale.com/) hace lo mismo que ZeroTier y TARO.net lo reconoce solo: `estado`, el panel y el
-final de la instalación dicen cuál de las dos está conectada. Cada amigo necesita su propia cuenta (Google,
-Microsoft, Apple…), pero no hay que aprobar a nadie en una página. Android solo deja una VPN encendida a la vez:
-desconecta ZeroTier antes de activar Tailscale. Los pasos están en [Usar Tailscale](#usar-tailscale).
+  1. Uno del grupo crea una red gratis en [my.zerotier.com](https://my.zerotier.com) y comparte su **Network
+     ID** (16 letras y números).
+  2. Todos (el celular servidor y cada jugador) instalan **ZeroTier One** desde Google Play, pulsan **+**, pegan
+     el Network ID y lo activan.
+  3. Quien creó la red entra en my.zerotier.com y marca la casilla **Auth** de cada uno que se unió.
 
 ### 5. Enciende los servidores
 
@@ -308,8 +309,9 @@ encendidos, Termux mantiene un bloqueo para que el celular no lo duerma; se suel
 
 ### Usar Tailscale
 
-En prueba: debería funcionar igual que ZeroTier, pero todavía no se ha probado con los juegos. Si algo falla, vuelve a
-ZeroTier. Android solo deja una VPN encendida a la vez, así que en cada celular usa una u otra, no las dos.
+Se hicieron pruebas de juego durante un par de horas con resultados muy positivos: sin desconexiones y más estable
+que con ZeroTier. Android solo deja una VPN encendida a la vez, así que en cada celular
+usa una u otra, no las dos.
 
 **En el celular servidor:**
 
