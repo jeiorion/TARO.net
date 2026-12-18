@@ -23,8 +23,8 @@ TARO.net se hizo con asistencia de IA.
 Puedes instalar solo los que quieras. Todos usan muy pocos recursos y pueden estar encendidos a la vez.
 
 Y para verlo todo de un vistazo, la instalación incluye un **panel web**: desde el navegador de cualquier celular
-o PC de tu red ZeroTier ves la memoria y la carga del celular servidor, qué servidores están encendidos, cuántos jugadores
-hay y en qué salas, y puedes encenderlos o apagarlos (con un PIN).
+o PC de tu red ZeroTier o Tailscale ves la IP que tus amigos ponen en su juego, qué servidores están encendidos, quién está
+jugando y cómo se conecta cada uno, y puedes encenderlos o apagarlos (con un PIN).
 
 ## Instalarlo, paso a paso
 
@@ -247,12 +247,14 @@ hace siempre. Se enciende con `encender panel` o `bash iniciar-panel.sh` (al ins
 plano, con su salida en `~/.taro/panel.log`), y atiende en el puerto **8000** de todas las redes del celular
 (ZeroTier y Wi-Fi). Muestra:
 
+- la IP que tus amigos ponen en su juego, con un botón para copiarla;
 - la memoria, la carga del procesador y el tiempo encendido del celular; la batería solo si está instalada la app
   [Termux:API](https://github.com/termux/termux-api/releases/latest) (y el paquete `termux-api`);
 - cada servidor: encendido o apagado, memoria que usa (sumando la que Android le comprimió), tiempo encendido,
   jugadores y salas. WFC los da su propia API (`/api/stats` y `/api/groups`), PPSSPP su `data.json`, Monster
   Hunter una página de estado añadida por TARO.net (`mh-server/estado.go`);
-- en WFC y PPSSPP, quién está conectado.
+- en WFC y PPSSPP, quién está conectado;
+- al tocar un servidor, los pasos para que tus amigos se conecten, con la IP ya puesta.
 
 Encender, apagar y ver el registro piden el PIN de `~/.taro/panel-pin` (6 cifras al azar, creadas al encenderlo
 la primera vez; para cambiarlo, edita ese archivo y reinicia el panel). Tras 5 PIN incorrectos seguidos, esa
