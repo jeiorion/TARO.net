@@ -143,8 +143,6 @@ done
 paso "Comandos y botones" bash -c '
     bash "$1/instalar-comandos.sh" || exit 1
     mkdir -p "$HOME/.shortcuts"
-    # Minecraft ya no se incluye: se quitan sus botones de versiones anteriores (el mundo, si lo hay, no se toca)
-    rm -f "$HOME/.shortcuts/Encender servidor Minecraft" "$HOME/.shortcuts/Apagar servidor Minecraft"
     for f in "$1"/atajos/*; do
         d="$HOME/.shortcuts/$(basename "$f")"
         cmp -s "$f" "$d" || { cp "$f" "$d.nuevo" && mv -f "$d.nuevo" "$d"; }

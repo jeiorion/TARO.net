@@ -22,10 +22,6 @@ TARO.net se hizo con asistencia de IA.
 
 Puedes instalar solo los que quieras. Todos usan muy pocos recursos y pueden estar encendidos a la vez.
 
-**Minecraft ya no se incluye.** Desde Minecraft Bedrock 26.60, los jugadores solo pueden conectarse por NetherNet,
-que necesita una librería que no funciona en Android, así que el servidor no puede aceptarlos desde Termux. Si lo
-instalaste antes, puedes borrarlo con `rm -rf ~/minecraft ~/iniciar-minecraft.sh`.
-
 Y para verlo todo de un vistazo, la instalación incluye un **panel web**: desde el navegador de cualquier celular
 o PC de tu red ZeroTier ves la memoria y la carga del celular servidor, qué servidores están encendidos, cuántos jugadores
 hay y en qué salas, y puedes encenderlos o apagarlos (con un PIN).
