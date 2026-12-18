@@ -40,6 +40,9 @@ import (
 //go:embed index.html
 var paginaHTML []byte
 
+//go:embed nombres-ds.tsv
+var correccionesDS string
+
 var home = os.Getenv("HOME")
 
 type servidor struct {
@@ -347,6 +350,12 @@ type Sala struct {
 	Jugadores []string `json:"jugadores"`
 }
 
+// Juego: cuántos jugadores hay conectados en cada juego, estén o no en una sala
+type Juego struct {
+	Nombre    string `json:"nombre"`
+	Jugadores int    `json:"jugadores"`
+}
+
 type Servidor struct {
 	ID         string  `json:"id"`
 	Nombre     string  `json:"nombre"`
@@ -359,6 +368,7 @@ type Servidor struct {
 	Jugadores  *int    `json:"jugadores"` // nil: el servidor no lo dijo
 	Salas      *int    `json:"salas"`
 	Lista      []Sala  `json:"lista"`          // salas con sus jugadores, si el servidor las da
+	Juegos     []Juego `json:"juegos"`         // qué se está jugando, con cuántos jugadores
 	Nota       string  `json:"nota,omitempty"` // aviso corto
 	Registro   bool    `json:"registro"`       // hay registro de cuando se encendió desde el panel
 	Trabajando bool    `json:"trabajando"`     // encendiéndose o apagándose desde el panel
@@ -378,6 +388,12 @@ func estadoWFC(s *Servidor) {
 	}
 	s.Jugadores = entero(stats["global"].Online)
 	s.Salas = entero(stats["global"].Groups)
+	for codigo, st := range stats {
+		if codigo != "global" && st.Online > 0 {
+			s.Juegos = append(s.Juegos, Juego{Nombre: nombreJuegoDS(codigo), Jugadores: st.Online})
+		}
+	}
+	ordenarJuegos(s.Juegos)
 
 	var crudo json.RawMessage
 	if leerJSON("http://127.0.0.1:8080/api/groups", &crudo) != nil {
@@ -395,13 +411,62 @@ func estadoWFC(s *Servidor) {
 		return
 	}
 	for _, g := range grupos {
-		sala := Sala{Nombre: g.ID, Juego: g.Game}
+		sala := Sala{Nombre: g.ID, Juego: nombreJuegoDS(g.Game)}
 		for _, p := range g.Players {
 			sala.Jugadores = append(sala.Jugadores, limpiar(p.Name))
 		}
 		sort.Strings(sala.Jugadores)
 		s.Lista = append(s.Lista, sala)
 	}
+}
+
+// Los juegos de DS se identifican con un código (gamename, por ejemplo "ffccechods"). Su nombre sale de la lista
+// que trae el propio servidor WFC (game_list.tsv), sin las etiquetas de plataforma ni de región ("Picross (EU) (DS)"
+// → "Picross"), y con las correcciones de nombres-ds.tsv, que manda sobre esa lista
+var (
+	nombresDS       map[string]string
+	nombresDSCuando time.Time
+	nombresDSMutex  sync.Mutex
+	etiquetaDS      = regexp.MustCompile(`\s*\((?:[^)]*(?:DS|Wii|Automatch)[^)]*|US|EU|JP|KOR|KR|Other)\)|\s+Automatch`)
+)
+
+func nombreJuegoDS(codigo string) string {
+	nombresDSMutex.Lock()
+	defer nombresDSMutex.Unlock()
+	if nombresDS == nil || time.Since(nombresDSCuando) > time.Hour {
+		nombresDS = map[string]string{}
+		nombresDSCuando = time.Now()
+		if datos, err := os.ReadFile(filepath.Join(home, "wfc-server", "game_list.tsv")); err == nil {
+			for _, linea := range strings.Split(string(datos), "\n") {
+				campos := strings.Split(linea, "\t")
+				if len(campos) < 2 || campos[1] == "" {
+					continue
+				}
+				nombre := strings.Join(strings.Fields(etiquetaDS.ReplaceAllString(campos[0], "")), " ")
+				if nombre != "" {
+					nombresDS[campos[1]] = nombre
+				}
+			}
+		}
+		for _, linea := range strings.Split(correccionesDS, "\n") {
+			if codigo, nombre, ok := strings.Cut(strings.TrimRight(linea, "\r"), "\t"); ok && !strings.HasPrefix(codigo, "#") {
+				nombresDS[codigo] = strings.TrimSpace(nombre)
+			}
+		}
+	}
+	if n, ok := nombresDS[codigo]; ok {
+		return n
+	}
+	return codigo
+}
+
+func ordenarJuegos(j []Juego) {
+	sort.Slice(j, func(a, b int) bool {
+		if j[a].Jugadores != j[b].Jugadores {
+			return j[a].Jugadores > j[b].Jugadores
+		}
+		return j[a].Nombre < j[b].Nombre
+	})
 }
 
 func estadoPPSSPP(s *Servidor) {
@@ -422,16 +487,22 @@ func estadoPPSSPP(s *Servidor) {
 	}
 	jugadores, salas := 0, 0
 	for _, g := range datos.Games {
+		enJuego := 0
 		for _, gr := range g.Groups {
 			sala := Sala{Nombre: gr.Name, Juego: g.Name}
 			for _, u := range gr.Users {
 				sala.Jugadores = append(sala.Jugadores, limpiar(u.Name))
 			}
 			jugadores += len(gr.Users)
+			enJuego += len(gr.Users)
 			salas++
 			s.Lista = append(s.Lista, sala)
 		}
+		if enJuego > 0 {
+			s.Juegos = append(s.Juegos, Juego{Nombre: g.Name, Jugadores: enJuego})
+		}
 	}
+	ordenarJuegos(s.Juegos)
 	s.Jugadores, s.Salas = entero(jugadores), entero(salas)
 }
 
@@ -494,7 +565,7 @@ func calcularEstado() Estado {
 	resultados := make([]Servidor, len(servidores))
 	var wg sync.WaitGroup
 	for i, sv := range servidores {
-		r := Servidor{ID: sv.ID, Nombre: sv.Nombre, Detalle: sv.Detalle, Puertos: sv.Puertos, Lista: []Sala{}}
+		r := Servidor{ID: sv.ID, Nombre: sv.Nombre, Detalle: sv.Detalle, Puertos: sv.Puertos, Lista: []Sala{}, Juegos: []Juego{}}
 		_, err := os.Stat(filepath.Join(home, sv.binario))
 		r.Instalado = err == nil
 		for _, p := range ps {

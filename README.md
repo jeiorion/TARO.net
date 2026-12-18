@@ -253,7 +253,8 @@ plano, con su salida en `~/.taro/panel.log`), y atiende en el puerto **8000** de
 - cada servidor: encendido o apagado, memoria que usa (sumando la que Android le comprimió), tiempo encendido,
   jugadores y salas. WFC los da su propia API (`/api/stats` y `/api/groups`), PPSSPP su `data.json`, Monster
   Hunter una página de estado añadida por TARO.net (`mh-server/estado.go`);
-- en WFC y PPSSPP, quién está conectado;
+- en WFC y PPSSPP, qué juegos se están jugando y quién está conectado. Los nombres de los juegos de DS salen de la
+  lista del servidor WFC, con las correcciones de `panel/nombres-ds.tsv`;
 - al tocar un servidor, los pasos para que tus amigos se conecten, con la IP ya puesta.
 
 Encender, apagar y ver el registro piden el PIN de `~/.taro/panel-pin` (6 cifras al azar, creadas al encenderlo

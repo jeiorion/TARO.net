@@ -1,0 +1,25 @@
+# Nombres de juegos de DS que el panel corrige. La lista del servidor WFC (wfc-server/game_list.tsv) tiene algunos
+# nombres con erratas o poco claros; aquí se ponen bien. Formato: código del juego (gamename), un tabulador y el
+# nombre. Para corregir otro, agrega una línea y vuelve a instalar el panel.
+fstarzerods	Phantasy Star Zero
+ffccechods	Final Fantasy Crystal Chronicles: Echoes of Time
+runefantasyds	Rune Factory: A Fantasy Harvest Moon
+rfactoryEUds	Rune Factory: A Fantasy Harvest Moon
+rfactoryKRds	Rune Factory: A Fantasy Harvest Moon
+mariokartds	Mario Kart DS
+mariokartdsam	Mario Kart DS
+mariokartkods	Mario Kart DS
+pokemondpds	Pokémon Diamond & Pearl
+pokemonplatds	Pokémon Platinum
+pokedungeonds	Pokémon Mystery Dungeon
+pokerangerds	Pokémon Ranger: Shadows of Almia
+acrossingds	Animal Crossing: Wild World
+acrossingdsam	Animal Crossing: Wild World
+cvania08ds	Castlevania: Order of Ecclesia
+cod7ds	Call of Duty: Black Ops
+cod7dsam	Call of Duty: Black Ops
+sonic2010ds	Sonic Colors
+sonic2010dsam	Sonic Colors
+yugiohWC07ds	Yu-Gi-Oh! World Championship 2007
+thawds	Tony Hawk's American Wasteland
+THPGds	Tony Hawk's Proving Ground

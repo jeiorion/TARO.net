@@ -169,6 +169,9 @@
   .hoja .nombres span { font-size: 13px; padding: 3px 10px 3px 3px; border-radius: 999px; background: var(--fondo); display: inline-flex; align-items: center; gap: 6px; }
   .hoja .nombres i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 10.5px; font-weight: 750; background: var(--texto); color: var(--fondo); }
   .hoja .vacio { color: var(--suave); font-size: 14px; }
+  .juegos { display: flex; flex-direction: column; gap: 6px; }
+  .juego-fila { display: flex; align-items: center; gap: 12px; padding: 11px 13px; border-radius: 14px; background: var(--capa-2); font-size: 14.5px; font-weight: 600; }
+  .juego-fila b { margin-left: auto; flex: none; color: var(--suave); font-size: 13px; font-weight: 600; }
   .pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; display: flex; flex-direction: column; gap: 10px; }
   .pasos li { counter-increment: paso; display: flex; gap: 11px; font-size: 14.5px; }
   .pasos li::before {
@@ -413,9 +416,11 @@ function lineaCartucho(sv, trabajando) {
   const nombres = nombresDe(sv);
   const caras = nombres.length ? el("div", { class: "caras" }, nombres.slice(0, 4).map((j) => el("span", {}, inicial(j)))) : null;
   let texto = n + " jugando", debajo = null;
+  const juegos = sv.juegos || [];
   if (sv.id === "mh") { texto = plural(n, "cazador", "cazadores"); debajo = "en " + plural(sv.salas || 0, "hub", "hubs"); }
+  else if (juegos.length === 1) debajo = juegos[0].nombre;
+  else if (juegos.length > 1) debajo = juegos[0].nombre + " y " + plural(juegos.length - 1, "juego más", "juegos más");
   else if (sv.lista.length === 1) debajo = sv.lista[0].juego || null;
-  else if (sv.lista.length > 1) debajo = sv.lista.length + " salas";
   return [caras, el("span", { class: "linea" }, texto, debajo ? el("small", {}, debajo) : null)];
 }
 
@@ -507,9 +512,15 @@ function pintarHoja() {
 
   const contenido = el("div", { class: "contenido" });
   if (sv.encendido && sv.nota) contenido.append(el("div", { class: "nota-hoja" }, sv.nota));
+  if (sv.encendido && sv.juegos && sv.juegos.length) {
+    contenido.append(el("div", {}, el("h4", {}, "Qué se está jugando"),
+      el("div", { class: "juegos" }, sv.juegos.map((j) =>
+        el("div", { class: "juego-fila" }, el("span", {}, j.nombre), el("b", {}, plural(j.jugadores, "jugador", "jugadores")))))));
+  }
   if (sv.encendido && sv.id !== "mh") {
-    const quien = el("div", {}, el("h4", {}, "Quién está jugando"));
-    if (!sv.lista.length) quien.append(el("div", { class: "vacio" }, "Nadie todavía."));
+    const quien = el("div", {}, el("h4", {}, "Salas"));
+    if (!sv.lista.length) quien.append(el("div", { class: "vacio" },
+      sv.jugadores ? "Nadie ha abierto una sala todavía." : "Nadie todavía."));
     for (const sala of sv.lista.slice(0, 20)) {
       quien.append(el("div", { class: "sala" },
         el("div", { class: "juego" }, sala.juego || "Juego", sala.nombre ? el("small", {}, " · sala " + sala.nombre) : null),

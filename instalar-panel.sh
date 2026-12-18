@@ -10,7 +10,7 @@ command -v go > /dev/null || pkg install -y golang
 
 echo "== 2/2 Compilando el panel =="
 mkdir -p "$DIR"
-cp "$AQUI"/panel/*.go "$AQUI"/panel/go.mod "$AQUI"/panel/index.html "$DIR/"
+cp "$AQUI"/panel/*.go "$AQUI"/panel/go.mod "$AQUI"/panel/index.html "$AQUI"/panel/nombres-ds.tsv "$DIR/"
 cd "$DIR"
 # Sin cgo, como el servidor de Monster Hunter; se pone en su lugar con un renombrado, por si está encendido
 CGO_ENABLED=0 go build -o taro-panel.nuevo .
