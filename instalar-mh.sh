@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Compila el hub server de Monster Hunter (MHGU y MH4U para Android, MHGURecomp) en Termux.
+# Compila el hub server de Monster Hunter (MHGU, MHXX y MH4U para Android, MHGURecomp) en Termux.
 # Usa el código de mh-server/ (versión MIT, ver mh-server/ORIGEN.md). Para compilar otro, da su carpeta:
 #   bash instalar-mh.sh [carpeta con main.go y go.mod]
 set -e

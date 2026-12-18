@@ -15,7 +15,6 @@ import (
 	"crypto/rand"
 	"crypto/subtle"
 	_ "embed"
-	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -62,12 +61,9 @@ var servidores = []*servidor{
 	{ID: "ppsspp", Nombre: "Juegos de PSP", Detalle: "PPSSPP · ad hoc con relay", Puertos: "27312, 27313",
 		patron:  regexp.MustCompile(`^\./aemu_postoffice`),
 		binario: "aemu_postoffice/server_cpp/aemu_postoffice", inicio: "iniciar-ppsspp.sh", atajo: "Apagar servidor PPSSPP"},
-	{ID: "mh", Nombre: "Monster Hunter", Detalle: "MHGU · MH4U para Android", Puertos: "39510",
+	{ID: "mh", Nombre: "Monster Hunter", Detalle: "MHGU · MHXX · MH4U para Android", Puertos: "39510",
 		patron:  regexp.MustCompile(`mhgurecomp-hubserver -addr`),
 		binario: "mhgu-hubserver/mhgurecomp-hubserver", inicio: "iniciar-mh.sh", atajo: "Apagar servidor MH"},
-	{ID: "minecraft", Nombre: "Minecraft", Detalle: "Bedrock · Paper con Geyser", Puertos: "19132, 25565",
-		patron:  regexp.MustCompile(`jar paper\.jar --nogui`),
-		binario: "minecraft/paper.jar", inicio: "iniciar-minecraft.sh", atajo: "Apagar servidor Minecraft"},
 }
 
 func buscarServidor(id string) *servidor {
@@ -439,66 +435,6 @@ func estadoPPSSPP(s *Servidor) {
 	s.Jugadores, s.Salas = entero(jugadores), entero(salas)
 }
 
-// estadoMinecraft hace la consulta de estado de Minecraft Java (la de la lista de servidores) al puerto 25565:
-// los jugadores de Bedrock entran por Geyser y también salen en ella
-func estadoMinecraft(s *Servidor) {
-	c, err := net.DialTimeout("tcp", "127.0.0.1:25565", 2*time.Second)
-	if err != nil {
-		s.Nota = "Arrancando: la primera vez tarda unos minutos"
-		return
-	}
-	defer c.Close()
-	c.SetDeadline(time.Now().Add(3 * time.Second))
-
-	varint := func(b []byte, v int32) []byte { return binary.AppendUvarint(b, uint64(uint32(v))) }
-	paquete := func(datos []byte) []byte { return append(varint(nil, int32(len(datos))), datos...) }
-	// Saludo: paquete 0, versión de protocolo -1 (cualquiera), dirección, puerto, siguiente estado 1 (estado)
-	saludo := varint([]byte{0x00}, -1)
-	saludo = varint(saludo, int32(len("127.0.0.1")))
-	saludo = append(saludo, "127.0.0.1"...)
-	saludo = binary.BigEndian.AppendUint16(saludo, 25565)
-	saludo = varint(saludo, 1)
-	if _, err := c.Write(append(paquete(saludo), paquete([]byte{0x00})...)); err != nil {
-		s.Nota = "Sin respuesta"
-		return
-	}
-	r := bufio.NewReader(c)
-	largo, err1 := binary.ReadUvarint(r)
-	id, err2 := binary.ReadUvarint(r)
-	n, err3 := binary.ReadUvarint(r)
-	if err1 != nil || err2 != nil || err3 != nil || id != 0 || largo > 1<<20 || n > largo {
-		s.Nota = "Arrancando: la primera vez tarda unos minutos"
-		return
-	}
-	texto := make([]byte, n)
-	if _, err := io.ReadFull(r, texto); err != nil {
-		s.Nota = "Sin respuesta"
-		return
-	}
-	var st struct {
-		Players struct {
-			Online int `json:"online"`
-			Sample []struct {
-				Name string `json:"name"`
-			} `json:"sample"`
-		} `json:"players"`
-	}
-	if json.Unmarshal(texto, &st) != nil {
-		s.Nota = "Respuesta no válida"
-		return
-	}
-	s.Jugadores = entero(st.Players.Online)
-	s.Salas = entero(1)
-	sala := Sala{Juego: "Mundo"}
-	for _, p := range st.Players.Sample {
-		sala.Jugadores = append(sala.Jugadores, limpiar(p.Name))
-	}
-	sort.Strings(sala.Jugadores)
-	if st.Players.Online > 0 {
-		s.Lista = append(s.Lista, sala)
-	}
-}
-
 func estadoMH(s *Servidor) {
 	var st struct {
 		Hubs    int `json:"hubs"`
@@ -592,8 +528,6 @@ func calcularEstado() Estado {
 					estadoPPSSPP(r)
 				case "mh":
 					estadoMH(r)
-				case "minecraft":
-					estadoMinecraft(r)
 				}
 			}(&resultados[i])
 		}
@@ -793,7 +727,7 @@ func encender(sv *servidor) error {
 }
 
 func apagar(sv *servidor) error {
-	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second) // Minecraft guarda el mundo al apagarse
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "bash", filepath.Join(home, ".shortcuts", sv.atajo))
 	cmd.Env = append(os.Environ(), "SIN_PAUSA=1")
@@ -903,7 +837,7 @@ func main() {
 		puerto = p
 	}
 	// Arrancado en segundo plano (nohup ... &), bash le hace ignorar Ctrl+C (SIGINT), y esa marca pasaría a los
-	// servidores que encienda: no se cerrarían ordenadamente (Minecraft no guardaría el mundo). Atenderlas aquí
+	// servidores que encienda: no se cerrarían ordenadamente (perderían lo que tuvieran sin guardar). Atenderlas aquí
 	// basta para que los programas que lance las reciban con su comportamiento normal
 	senales := make(chan os.Signal, 1)
 	signal.Notify(senales, syscall.SIGINT, syscall.SIGTERM)

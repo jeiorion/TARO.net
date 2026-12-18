@@ -68,9 +68,7 @@ Escribe los números de lo que quieras, **separados por espacios**, y pulsa Ente
 
 - solo Monster Hunter: `3`
 - DS y PSP: `1 2`
-- todo: `1 2 3 4`
-
-Si eliges Minecraft (4), primero pregunta si aceptas su licencia (EULA): escribe `s` y Enter.
+- todo: `1 2 3`
 
 El **panel web** se instala siempre, elijas lo que elijas.
 
@@ -82,7 +80,6 @@ Verás cada cosa con un indicador girando y, al terminar, **listo**. No cierres 
 |---|---|
 | Monster Hunter (con el panel) | unos 5 minutos |
 | PSP | unos 5 a 10 minutos |
-| Minecraft | unos 10 minutos (descarga unos 250 MB) |
 | Juegos de DS | 15 a 30 minutos |
 
 Al final se ve algo así:

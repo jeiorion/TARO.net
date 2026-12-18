@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Arranca el hub server de MHGURecomp (y MH4U para Android), compilado en ~/mhgu-hubserver. Ciérralo con Ctrl+C.
+# Arranca el hub server de MHGURecomp (también MHXX y MH4U para Android), compilado en ~/mhgu-hubserver. Ciérralo con Ctrl+C.
 
 # Evita que Android duerma Termux mientras el servidor está encendido
 termux-wake-lock 2> /dev/null || true
